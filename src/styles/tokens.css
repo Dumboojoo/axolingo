@@ -28,11 +28,22 @@
   --color-success: #1b8045;
   --color-success-edge: #135f33;
   --color-success-soft: #dff5e7;
+  --color-success-text: #146b39; /* green text on light surfaces */
   --color-danger: #d93a2b;
   --color-danger-edge: #a82a1e;
   --color-danger-soft: #fde5e2;
   --color-danger-text: #b92e20; /* red text on light surfaces */
   --color-warning: #f08c1a;
+  --color-warning-text: #a35400; /* orange text on light surfaces */
+
+  /* Learning path: one colour per unit, repeating. White text on each is ≥ 4.5:1. */
+  --unit-1: #1d74d0;
+  --unit-2: #1b8045;
+  --unit-3: #b03a73;
+  --unit-4: #5b4bc4;
+  --unit-5: #b35900;
+  --color-gold: #f5b82e; /* finished checkpoints */
+  --color-gold-edge: #c98d0e;
 
   /* Surfaces and text */
   --color-bg: #f4f8fe;
@@ -85,11 +96,13 @@
   --color-success: #1b8045;
   --color-success-edge: #0f5a2f;
   --color-success-soft: #133a25;
+  --color-success-text: #6fdc9c;
   --color-danger: #d93a2b;
   --color-danger-edge: #9a2418;
   --color-danger-soft: #4a1b17;
   --color-danger-text: #ff8f80;
   --color-warning: #f5a23d;
+  --color-warning-text: #f5a23d;
 
   --color-bg: #0e1a2f;
   --color-surface: #16243f;

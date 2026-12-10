@@ -181,8 +181,18 @@ decide what you should review.
 ```
 
 The learner types the translation. `answers` lists every accepted solution (1–20).
-Upper/lower case, punctuation such as `¡ ! ¿ ?` and extra spaces are ignored when
-checking, so you don't need to list those variants.
+
+Typed answers (`translate`, `fill_blank`, `listen`) are checked tolerantly, so you
+don't need to list these variants:
+
+- Upper/lower case, punctuation such as `¡ ! ¿ ?` and extra spaces are ignored.
+- Missing accents (`dias` for `días`) count as correct, with a hint showing the right spelling.
+- Small typos in longer words (one letter in words of 4–7 letters, two in longer words,
+  including swapped neighbours like `garcias`) count as correct, with a hint.
+- Words of up to 3 letters must be exact, so `un` and `una` stay different words.
+  Missing or extra words are always wrong.
+
+List real alternatives instead, such as `["Buenos días", "Buen día"]`.
 
 ### `word_bank`: build the answer from tiles
 

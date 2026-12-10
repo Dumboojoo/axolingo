@@ -14,7 +14,14 @@
     | 'folder'
     | 'link'
     | 'trash'
-    | 'refresh';
+    | 'refresh'
+    | 'close'
+    | 'lock'
+    | 'star'
+    | 'trophy'
+    | 'speaker'
+    | 'book'
+    | 'snail';
 </script>
 
 <script lang="ts">
@@ -58,6 +65,30 @@
     <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
   {:else if name === 'refresh'}
     <path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4" />
+  {:else if name === 'close'}
+    <path d="M6 6l12 12M18 6L6 18" />
+  {:else if name === 'lock'}
+    <rect x="5" y="11" width="14" height="10" rx="2.5" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  {:else if name === 'star'}
+    <path
+      d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"
+      fill="currentColor"
+    />
+  {:else if name === 'trophy'}
+    <path d="M7 4h10v5a5 5 0 0 1-10 0Z" fill="currentColor" />
+    <path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9.5 17h5" />
+  {:else if name === 'speaker'}
+    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z" fill="currentColor" />
+    <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+  {:else if name === 'book'}
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z" />
+    <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
+  {:else if name === 'snail'}
+    <!-- for "play slowly" -->
+    <circle cx="11" cy="11.5" r="5.5" />
+    <path d="M11 11.5a2 2 0 1 0-2-2" />
+    <path d="M3 18h13.5a3.5 3.5 0 0 0 3.5-3.5V10M18.5 6.5 17.5 4M21 7.5l1.5-2" />
   {:else if name === 'infinity'}
     <path
       d="M12 12C10 9.5 8.2 8 6.2 8a4 4 0 0 0 0 8c2 0 3.8-1.5 5.8-4Zm0 0c2 2.5 3.8 4 5.8 4a4 4 0 0 0 0-8c-2 0-3.8 1.5-5.8 4Z"

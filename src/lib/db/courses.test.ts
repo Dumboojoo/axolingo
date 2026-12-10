@@ -5,6 +5,7 @@ import { importCourseArchive, type ImportPreview } from '#lib/import/index.ts';
 import { validCourse, zip } from '#lib/import/test-helpers.ts';
 import { deleteCourse, getCourse, getCourseFile, installCourse, listCourses } from './courses.ts';
 import { openDatabase, type AxolingoDatabase } from './database.ts';
+import { getProgress, recordLesson } from './progress.ts';
 
 let db: AxolingoDatabase;
 let testRun = 0;
@@ -20,6 +21,29 @@ async function preview(changes: { id?: string; version?: string; name?: string }
   if (!result.ok) throw new Error(JSON.stringify(result.issues));
   return result.preview;
 }
+
+function finished(courseId: string, accuracy: number) {
+  return {
+    courseId,
+    unitId: 'basics',
+    nodeId: 'hello',
+    startedAt: 1000,
+    finishedAt: 2000,
+    stats: { exercises: 3, firstTry: Math.round(accuracy * 3), mistakes: 0, skipped: 0, accuracy }
+  };
+}
+
+describe('learning progress', () => {
+  it('counts completions and keeps the best accuracy', async () => {
+    await recordLesson(finished('c', 0.5), db);
+    await recordLesson(finished('c', 1), db);
+    const progress = await recordLesson(finished('c', 0.75), db);
+
+    expect(progress).toMatchObject({ completions: 3, bestAccuracy: 1, lastCompletedAt: 2000 });
+    expect(await getProgress('c', db)).toEqual([progress]);
+    expect(await db.sessions.count()).toBe(3);
+  });
+});
 
 describe('course storage', () => {
   it('installs a course with its media files', async () => {
@@ -51,14 +75,26 @@ describe('course storage', () => {
     expect(await db.courses.count()).toBe(1);
   });
 
-  it('deletes a course and all of its files, without touching other courses', async () => {
+  it('deletes a course with its files and progress, without touching other courses', async () => {
     await installCourse(await preview({ id: 'keep.me' }), db);
     await installCourse(await preview({ id: 'delete.me' }), db);
+    await recordLesson(finished('keep.me', 1), db);
+    await recordLesson(finished('delete.me', 1), db);
     await deleteCourse('delete.me', db);
 
     expect(await getCourse('delete.me', db)).toBeUndefined();
     expect(await db.courseFiles.where('courseId').equals('delete.me').count()).toBe(0);
+    expect(await getProgress('delete.me', db)).toEqual([]);
+    expect(await db.sessions.where('courseId').equals('delete.me').count()).toBe(0);
     expect(await getCourseFile('keep.me', 'audio/hola.mp3', db)).toBeDefined();
+    expect(await getProgress('keep.me', db)).toHaveLength(1);
+  });
+
+  it('keeps the progress when a course is updated', async () => {
+    await installCourse(await preview({ version: '1.0.0' }), db);
+    await recordLesson(finished('test.course', 1), db);
+    await installCourse(await preview({ version: '1.1.0' }), db);
+    expect(await getProgress('test.course', db)).toHaveLength(1);
   });
 
   it('never leaves a half-installed course behind', async () => {

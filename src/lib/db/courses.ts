@@ -68,10 +68,12 @@ export function getCourse(
   return db.courses.get(id);
 }
 
-/** Removes a course and all of its files. */
+/** Removes a course with all of its files and the learning progress in it. */
 export async function deleteCourse(id: string, db: AxolingoDatabase = getDatabase()): Promise<void> {
-  await db.transaction('rw', db.courses, db.courseFiles, async () => {
+  await db.transaction('rw', [db.courses, db.courseFiles, db.progress, db.sessions], async () => {
     await db.courseFiles.where('courseId').equals(id).delete();
+    await db.progress.where('courseId').equals(id).delete();
+    await db.sessions.where('courseId').equals(id).delete();
     await db.courses.delete(id);
   });
 }

@@ -8,7 +8,7 @@ A free, open-source language learning app with a blue axolotl as its mascot.
 - **Courses are modular, like texture packs.** Anyone can create, share and install courses.
 - **Fully translatable.** Every text in the app comes from a language pack in [`lang/`](lang/).
 
-> **Status:** early development (Phase 2 of 7: course format and secure import). Playing lessons comes next.
+> **Status:** early development (Phase 3 of 7: lessons). Spaced repetition (FSRS) and statistics come next.
 
 ## Getting started
 
@@ -79,6 +79,15 @@ axolingo/
 ```
 
 Imports inside the app use [subpath imports](https://nodejs.org/api/packages.html#subpath-imports) defined in `package.json`, for example `import { t } from '#lib/i18n/index.ts'`.
+
+## Learning
+
+- **Learning path:** every unit is a row of lessons on a winding path, finished by a **checkpoint** that mixes exercises from the whole unit. The next lesson is highlighted; later ones are locked as a guide, but can always be started anyway.
+- **Six exercise types:** multiple choice, translate, build the sentence from tiles, match pairs, fill in the blank, and listen and type (course recording or the device's speech synthesis).
+- **Tolerant checking:** case, punctuation and extra spaces don't matter; missing accents and small typos count as right, with a hint.
+- **Mistakes come back** at the end of the lesson until they're right. The result screen shows accuracy, time and number of exercises.
+- **Tips:** each unit has a page with its grammar explanations and words (with pronunciation).
+- **Keyboard:** Enter checks and continues, 1–4 pick an option, number keys work in match pairs, Backspace removes the last tile.
 
 ## Courses
 

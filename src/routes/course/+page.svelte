@@ -1,6 +1,6 @@
 <!--
   An installed course: /course?id=<course id>
-  Shows what the course contains. Playing lessons follows in the next phase.
+  The learning path, plus details, updates and deleting at the bottom.
 -->
 <script lang="ts">
   import { goto } from '$app/navigation';
@@ -11,24 +11,29 @@
   import CourseIcon from '#lib/components/CourseIcon.svelte';
   import CourseStats from '#lib/components/CourseStats.svelte';
   import Icon from '#lib/components/Icon.svelte';
+  import LearningPath from '#lib/components/LearningPath.svelte';
   import PageTitle from '#lib/components/PageTitle.svelte';
   import { languagePair, sourceText } from '#lib/components/course-text.ts';
   import { deleteCourse, getCourse, getCourseFile } from '#lib/db/courses.ts';
   import type { InstalledCourse } from '#lib/db/database.ts';
+  import { getProgress } from '#lib/db/progress.ts';
   import { formatBytes, t } from '#lib/i18n/index.ts';
-  import { addCourseHref } from '#lib/routes.ts';
+  import { buildPath, currentNode, type NodeProgress } from '#lib/lesson/path.ts';
+  import { addCourseHref, lessonHref } from '#lib/routes.ts';
 
   const id = $derived(page.url.searchParams.get('id') ?? '');
   let entry = $state.raw<InstalledCourse>();
+  let progress = $state.raw<NodeProgress[]>([]);
   let loaded = $state(false);
 
   $effect(() => {
     const requested = id;
     let stale = false;
     loaded = false;
-    getCourse(requested).then((found) => {
+    Promise.all([getCourse(requested), getProgress(requested)]).then(([found, nodes]) => {
       if (stale) return;
       entry = found;
+      progress = nodes;
       loaded = true;
     });
     return () => {
@@ -36,9 +41,9 @@
     };
   });
 
-  const title = $derived(
-    !loaded ? '' : entry ? entry.course.name : t('course.not_found.title')
-  );
+  const path = $derived(entry ? buildPath(entry.course, progress) : []);
+  const next = $derived(currentNode(path));
+  const title = $derived(!loaded ? '' : entry ? entry.course.name : t('course.not_found.title'));
 
   let confirmingDelete = $state(false);
   let deleting = $state(false);
@@ -69,53 +74,34 @@
     {@const course = entry.course}
     <PageTitle title={course.name} />
 
-    <Card>
-      <div class="head">
-        <CourseIcon
-          icon={course.icon ? getCourseFile(course.id, course.icon) : undefined}
-          language={course.target_language}
-          size={72}
-        />
-        <div class="title">
-          <p class="languages">{languagePair(course)}</p>
-          <p class="muted">
-            {#if course.level}{t('course.level', { level: course.level })}&ensp;·&ensp;{/if}{t('course.author', {
-              author: course.author
-            })}
-          </p>
-        </div>
+    <div class="head">
+      <CourseIcon
+        icon={course.icon ? getCourseFile(course.id, course.icon) : undefined}
+        language={course.target_language}
+        size={56}
+      />
+      <div class="head-text">
+        <p class="languages">{languagePair(course)}</p>
+        {#if course.level}<p class="muted">{t('course.level', { level: course.level })}</p>{/if}
       </div>
+    </div>
+
+    {#if next}
+      <Button wide href={lessonHref(course.id, next.unitId, next.nodeId)}>{t('course.continue')}</Button>
+    {:else}
+      <p class="completed">{t('course.completed')}</p>
+    {/if}
+
+    <LearningPath courseId={course.id} {path} />
+
+    <Card>
+      <h2>{t('course.about')}</h2>
       {#if course.description}<p>{course.description}</p>{/if}
       <CourseStats stats={entry.stats} />
-    </Card>
 
-    <section class="units" aria-labelledby="units-title">
-      <h2 id="units-title">{t('course.units')}</h2>
-      <p class="note">{t('course.lessons_coming')}</p>
-      <ol>
-        {#each course.units as unit, index (unit.folder)}
-          <li class="unit">
-            <span class="unit-number">{t('course.unit_number', { number: index + 1 })}</span>
-            <h3>{unit.title}</h3>
-            {#if unit.description}<p class="muted">{unit.description}</p>{/if}
-            <ol class="lessons">
-              {#each unit.lessons as lesson (lesson.file)}
-                <li>
-                  <span class="dot" aria-hidden="true"></span>
-                  {lesson.title}
-                  <span class="muted small">
-                    {t('course.stats.exercises', { count: lesson.exercises.length })}
-                  </span>
-                </li>
-              {/each}
-            </ol>
-          </li>
-        {/each}
-      </ol>
-    </section>
-
-    <Card>
       <dl class="details">
+        <dt>{t('import.preview.author')}</dt>
+        <dd>{course.author}</dd>
         <dt>{t('import.preview.version')}</dt>
         <dd>{course.version}</dd>
         {#if course.license}
@@ -158,9 +144,10 @@
     display: flex;
     align-items: center;
     gap: var(--space-4);
+    margin-top: calc(var(--space-3) * -1);
   }
 
-  .title {
+  .head-text {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -175,81 +162,17 @@
     color: var(--color-text-muted);
   }
 
-  .small {
-    font-size: 0.875rem;
+  .completed {
+    padding: var(--space-4);
+    border-radius: var(--radius-m);
+    background: var(--color-success-soft);
+    color: var(--color-success-text);
+    font-weight: 800;
+    text-align: center;
   }
 
   h2 {
     font-size: 1.25rem;
-  }
-
-  .units {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .units > ol {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .note {
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-m);
-    background: var(--color-brand-soft);
-    font-weight: 600;
-  }
-
-  .unit {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4) var(--space-5);
-    border: 2px solid var(--color-border);
-    border-inline-start: 6px solid var(--color-brand);
-    border-radius: var(--radius-l);
-    background: var(--color-surface);
-  }
-
-  .unit-number {
-    color: var(--color-primary-text);
-    font-size: 0.8125rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  h3 {
-    font-size: 1.125rem;
-  }
-
-  .lessons {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin: var(--space-2) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .lessons li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    font-weight: 700;
-  }
-
-  .dot {
-    width: 0.75rem;
-    height: 0.75rem;
-    border: 3px solid var(--color-border-strong);
-    border-radius: 50%;
   }
 
   .details {

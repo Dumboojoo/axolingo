@@ -10,6 +10,7 @@
  */
 import { Dexie, type EntityTable, type Table } from 'dexie';
 import type { Course, CourseSource, CourseStats } from '#lib/course/types.ts';
+import type { NodeProgress } from '#lib/lesson/path.ts';
 
 export interface InstalledCourse {
   id: string;
@@ -30,9 +31,28 @@ export interface CourseFile {
   data: ArrayBuffer;
 }
 
+/** One finished lesson or checkpoint, kept for statistics and streaks (later phases). */
+export interface LessonSessionRecord {
+  id?: number;
+  courseId: string;
+  unitId: string;
+  /** A lesson ID or `#checkpoint`. */
+  nodeId: string;
+  startedAt: number;
+  finishedAt: number;
+  exercises: number;
+  firstTry: number;
+  mistakes: number;
+  skipped: number;
+  accuracy: number;
+}
+
 export type AxolingoDatabase = Dexie & {
   courses: EntityTable<InstalledCourse, 'id'>;
   courseFiles: Table<CourseFile, [string, string]>;
+  /** Progress per lesson and checkpoint, see #lib/lesson/path.ts. */
+  progress: Table<NodeProgress, [string, string, string]>;
+  sessions: EntityTable<LessonSessionRecord, 'id'>;
 };
 
 export function openDatabase(name = 'axolingo'): AxolingoDatabase {
@@ -40,6 +60,11 @@ export function openDatabase(name = 'axolingo'): AxolingoDatabase {
   db.version(1).stores({
     courses: 'id',
     courseFiles: '[courseId+path], courseId'
+  });
+  // Phase 3: learning progress.
+  db.version(2).stores({
+    progress: '[courseId+unitId+nodeId], courseId',
+    sessions: '++id, courseId, finishedAt'
   });
   return db;
 }

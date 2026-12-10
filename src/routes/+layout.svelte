@@ -3,10 +3,14 @@
   import '../styles/tokens.css';
   import '../styles/base.css';
   import type { Snippet } from 'svelte';
+  import { page } from '$app/state';
   import AppHeader from '#lib/components/AppHeader.svelte';
   import { getDirection, getLanguage } from '#lib/i18n/index.ts';
 
   let { children }: { children: Snippet } = $props();
+
+  // Lessons use the whole screen, without the app header.
+  const focus = $derived(page.route.id === '/lesson');
 
   // Keep <html lang="…" dir="…"> in sync with the selected language:
   // screen readers use `lang` for pronunciation, `dir` mirrors the layout for RTL languages.
@@ -16,11 +20,15 @@
   });
 </script>
 
-<AppHeader />
-
-<main class="content">
+{#if focus}
   {@render children()}
-</main>
+{:else}
+  <AppHeader />
+
+  <main class="content">
+    {@render children()}
+  </main>
+{/if}
 
 <style>
   .content {
