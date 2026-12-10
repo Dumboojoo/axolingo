@@ -6,6 +6,7 @@
   import Icon from '#lib/components/Icon.svelte';
   import InfinityBadge from '#lib/components/InfinityBadge.svelte';
   import Logo from '#lib/components/Logo.svelte';
+  import Mascot from '#lib/components/Mascot.svelte';
   import { listCourses } from '#lib/db/courses.ts';
   import { t, type MessageKey } from '#lib/i18n/index.ts';
   import { BUNDLED_COURSES } from '#lib/import/bundled.ts';
@@ -57,6 +58,7 @@
     </section>
   {:else}
     <Card>
+      <Mascot pose="wave" width={220} />
       <h2>{t('home.empty.title')}</h2>
       <p class="muted">{t('home.empty.text')}</p>
       <Button wide href={addCourseHref()}>

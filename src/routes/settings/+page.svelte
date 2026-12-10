@@ -1,6 +1,7 @@
 <script lang="ts">
   import Card from '#lib/components/Card.svelte';
   import Icon from '#lib/components/Icon.svelte';
+  import LanguageFlag from '#lib/components/LanguageFlag.svelte';
   import PageTitle from '#lib/components/PageTitle.svelte';
   import { getLanguage, listLanguages, setLanguage, t } from '#lib/i18n/index.ts';
   import { THEME_MODES, getThemeMode, setThemeMode } from '#lib/stores/theme.svelte.ts';
@@ -31,6 +32,7 @@
             checked={getLanguage() === language.code}
             onchange={() => setLanguage(language.code)}
           />
+          <LanguageFlag code={language.code} height={27} fallback />
           <span class="option-body">
             <span class="option-title" lang={language.code}>{language.name}</span>
             <span class="muted small">

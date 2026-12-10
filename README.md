@@ -58,7 +58,7 @@ npm run dev      # start the dev server at http://localhost:5173
 ```
 axolingo/
 ├── .github/workflows/   GitHub Actions: build and deploy to GitHub Pages
-├── assets/              Source artwork (logo …), bundled by Vite
+├── assets/              Artwork bundled by Vite: logo, app icon, mascot poses, language flags
 ├── courses/             Courses that ship with the app (Spanish A1 example)
 ├── docs/                Course format and security documentation
 ├── lang/                Language packs for the app UI (en.json is the reference)
@@ -75,7 +75,7 @@ axolingo/
 │   │   ├── import/      Secure course import (.axo, folders, URLs)
 │   │   └── stores/      App settings (theme, storage helpers)
 │   └── routes/          Pages (SvelteKit file-based routing)
-└── static/              Files served as-is (favicon …)
+└── static/              Files served as-is (favicon, app icons)
 ```
 
 Imports inside the app use [subpath imports](https://nodejs.org/api/packages.html#subpath-imports) defined in `package.json`, for example `import { t } from '#lib/i18n/index.ts'`.
@@ -115,7 +115,7 @@ Language packs are JSON files in [`lang/`](lang/). `en.json` defines every key; 
 - Plural forms follow the language's own rules (`zero`, `one`, `two`, `few`, `many`, `other`; `other` is required).
 - Right-to-left languages set `"direction": "rtl"` in `meta`.
 
-**Adding a language:** copy `lang/en.json` to `lang/<code>.json`, change `meta` and translate the strings. The app picks the file up automatically. `npm test` checks that built-in packs are complete and use the same placeholders as English.
+**Adding a language:** copy `lang/en.json` to `lang/<code>.json`, change `meta` and translate the strings. The app picks the file up automatically. Optionally add a flag as `assets/flags/<code>.webp` (4:3, e.g. 160 × 120 px); it is shown in the language list and on courses for that language. `npm test` checks that built-in packs are complete and use the same placeholders as English.
 
 ## Deployment (GitHub Pages)
 

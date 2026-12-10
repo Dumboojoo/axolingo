@@ -9,5 +9,6 @@
   "source_language": "de",
   "target_language": "es",
   "level": "A1",
+  "icon": "images/icon.webp",
   "units": ["01-greetings", "02-food-and-drink", "03-numbers"]
 }

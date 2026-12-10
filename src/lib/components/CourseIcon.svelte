@@ -1,8 +1,10 @@
 <!--
-  A course's icon. Shows the language code (e.g. "ES") until an icon image is
-  available, or if the course has none.
+  A course's icon. Until the icon image is loaded, or if the course has none,
+  it shows the flag of the language being learned, or else its code (e.g. "ES").
 -->
 <script lang="ts">
+  import { flagUrl } from './LanguageFlag.svelte';
+
   interface Props {
     /** The icon image, or a promise for it (e.g. while it loads from the database). */
     icon?: Blob | Promise<Blob | undefined>;
@@ -33,6 +35,8 @@
 <span class="icon" style:--size="{size}px" aria-hidden="true">
   {#if url}
     <img src={url} alt="" width={size} height={size} />
+  {:else if flagUrl(language)}
+    <img src={flagUrl(language)} alt="" width={size} height={size} />
   {:else}
     {language.split('-')[0]?.toUpperCase()}
   {/if}

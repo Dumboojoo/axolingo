@@ -1,6 +1,7 @@
 <!-- Top bar: app name on the start side, ∞ badge and settings on the end side. -->
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import appIconUrl from '#assets/app-icon.webp';
   import { t } from '#lib/i18n/index.ts';
   import Icon from './Icon.svelte';
   import InfinityBadge from './InfinityBadge.svelte';
@@ -8,7 +9,7 @@
 
 <header class="header">
   <a class="brand" href={resolve('/')}>
-    <span class="brand-mark"><Icon name="infinity" size={22} /></span>
+    <img class="brand-mark" src={appIconUrl} alt="" width="128" height="128" />
     {t('app.name')}
   </a>
 
@@ -47,13 +48,9 @@
   }
 
   .brand-mark {
-    display: grid;
-    place-items: center;
     width: 2.25rem;
     height: 2.25rem;
     border-radius: var(--radius-s);
-    background: var(--color-brand);
-    color: #ffffff;
     box-shadow: 0 3px 0 var(--color-navy);
   }
 
