@@ -23,6 +23,30 @@ function play(session: LessonSession, results: ('correct' | 'wrong' | 'skip')[])
 }
 
 describe('LessonSession', () => {
+  it('grades each practised item once, by its worst first try', () => {
+    const teach = (prompt: string, teaches: string[]): Exercise => ({ type: 'translate', prompt, answers: ['x'], teaches });
+    const session = new LessonSession([
+      teach('a', ['hola', 'ser']),
+      teach('b', ['hola']),
+      teach('c', ['adios']),
+      teach('d', ['gracias']),
+      teach('e', ['agua'])
+    ]);
+    session.answer({ verdict: 'correct' }); // a: hola, ser good
+    session.next();
+    session.answer({ verdict: 'typo' }); // b: hola hard
+    session.next();
+    session.answer({ verdict: 'wrong' }); // c: adios again…
+    session.next();
+    session.skip(); // d: skipped, no grade
+    session.answer({ verdict: 'correct' }); // e: agua good
+    session.next();
+    session.answer({ verdict: 'correct' }); // c again: right now, but stays "again"
+    session.next();
+    expect(session.finished).toBe(true);
+    expect(Object.fromEntries(session.grades)).toEqual({ hola: 'hard', ser: 'good', adios: 'again', agua: 'good' });
+  });
+
   it('plays exercises in order and finishes', () => {
     const session = new LessonSession(lesson);
     expect(play(session, ['correct', 'correct', 'correct'])).toEqual(['a', 'b', 'c']);

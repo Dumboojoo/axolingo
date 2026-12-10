@@ -25,7 +25,8 @@
   $effect(() => {
     const current = container?.querySelector('[data-current]');
     if (current && current.getBoundingClientRect().top > innerHeight * 0.8) {
-      current.scrollIntoView({ block: 'center' });
+      // Only as far as needed, so the review card and buttons above stay in view when possible.
+      current.scrollIntoView({ block: 'nearest' });
     }
   });
 
@@ -141,6 +142,11 @@
 </div>
 
 <style>
+  [data-current] {
+    /* Room for the card that opens below the node */
+    scroll-margin-block: 2rem 9rem;
+  }
+
   .path {
     display: flex;
     flex-direction: column;

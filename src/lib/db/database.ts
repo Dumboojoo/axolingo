@@ -11,6 +11,7 @@
 import { Dexie, type EntityTable, type Table } from 'dexie';
 import type { Course, CourseSource, CourseStats } from '#lib/course/types.ts';
 import type { NodeProgress } from '#lib/lesson/path.ts';
+import type { MemoryCard } from '#lib/srs/scheduler.ts';
 
 export interface InstalledCourse {
   id: string;
@@ -31,12 +32,13 @@ export interface CourseFile {
   data: ArrayBuffer;
 }
 
-/** One finished lesson or checkpoint, kept for statistics and streaks (later phases). */
+/** One finished lesson, checkpoint or review, kept for statistics and streaks. */
 export interface LessonSessionRecord {
   id?: number;
   courseId: string;
+  /** Empty for reviews (they mix all units). */
   unitId: string;
-  /** A lesson ID or `#checkpoint`. */
+  /** A lesson ID, `#checkpoint` or `#review`. */
   nodeId: string;
   startedAt: number;
   finishedAt: number;
@@ -47,12 +49,40 @@ export interface LessonSessionRecord {
   accuracy: number;
 }
 
+/** The spaced-repetition state of one word or grammar topic of a course. */
+export interface ItemState {
+  courseId: string;
+  /** A word or grammar ID (they share one namespace per course). */
+  itemId: string;
+  /** When the item should be reviewed next, in ms since 1970 (a copy of `card.dueAt`). */
+  due: number;
+  /** The FSRS memory state, see #lib/srs/scheduler.ts. */
+  card: MemoryCard;
+  /** Sessions in which the item was right (also with a small slip) or wrong at the first try. */
+  right: number;
+  wrong: number;
+  firstSeenAt: number;
+}
+
+/** The language score of one day, for the history chart. */
+export interface ScoreSnapshot {
+  /** Target language code, e.g. `es`. */
+  language: string;
+  /** Local date, `YYYY-MM-DD`. */
+  day: string;
+  score: number;
+  words: number;
+  grammar: number;
+}
+
 export type AxolingoDatabase = Dexie & {
   courses: EntityTable<InstalledCourse, 'id'>;
   courseFiles: Table<CourseFile, [string, string]>;
   /** Progress per lesson and checkpoint, see #lib/lesson/path.ts. */
   progress: Table<NodeProgress, [string, string, string]>;
   sessions: EntityTable<LessonSessionRecord, 'id'>;
+  items: Table<ItemState, [string, string]>;
+  scores: Table<ScoreSnapshot, [string, string]>;
 };
 
 export function openDatabase(name = 'axolingo'): AxolingoDatabase {
@@ -65,6 +95,11 @@ export function openDatabase(name = 'axolingo'): AxolingoDatabase {
   db.version(2).stores({
     progress: '[courseId+unitId+nodeId], courseId',
     sessions: '++id, courseId, finishedAt'
+  });
+  // Phase 4: spaced repetition and the language score.
+  db.version(3).stores({
+    items: '[courseId+itemId], courseId',
+    scores: '[language+day], language'
   });
   return db;
 }

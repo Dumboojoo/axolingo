@@ -42,6 +42,7 @@
   --unit-3: #b03a73;
   --unit-4: #5b4bc4;
   --unit-5: #b35900;
+  --chart-line: #1d74d0; /* the score chart (checked for contrast and lightness) */
   --color-gold: #f5b82e; /* finished checkpoints */
   --color-gold-edge: #c98d0e;
 
@@ -114,4 +115,5 @@
   --color-disabled: #223252;
   --color-disabled-edge: #1a2741;
   --color-focus: #ff9cc2;
+  --chart-line: #4aa3f5;
 }

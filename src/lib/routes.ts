@@ -20,6 +20,11 @@ export function lessonHref(courseId: string, unitId: string, nodeId: string): st
   return `${resolve('/lesson')}?${query}`;
 }
 
+/** A review round of everything due in a course. */
+export function reviewHref(courseId: string): string {
+  return `${resolve('/lesson')}?${new URLSearchParams({ course: courseId, review: '1' })}`;
+}
+
 /** Tips and words of a unit. */
 export function unitHref(courseId: string, unitId: string): string {
   return `${resolve('/course/unit')}?${new URLSearchParams({ id: courseId, unit: unitId })}`;

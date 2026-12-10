@@ -21,7 +21,8 @@
     | 'trophy'
     | 'speaker'
     | 'book'
-    | 'snail';
+    | 'snail'
+    | 'chart';
 </script>
 
 <script lang="ts">
@@ -89,6 +90,9 @@
     <circle cx="11" cy="11.5" r="5.5" />
     <path d="M11 11.5a2 2 0 1 0-2-2" />
     <path d="M3 18h13.5a3.5 3.5 0 0 0 3.5-3.5V10M18.5 6.5 17.5 4M21 7.5l1.5-2" />
+  {:else if name === 'chart'}
+    <!-- three rising bars -->
+    <path d="M5 20v-6M12 20V9M19 20V4" />
   {:else if name === 'infinity'}
     <path
       d="M12 12C10 9.5 8.2 8 6.2 8a4 4 0 0 0 0 8c2 0 3.8-1.5 5.8-4Zm0 0c2 2.5 3.8 4 5.8 4a4 4 0 0 0 0-8c-2 0-3.8 1.5-5.8 4Z"

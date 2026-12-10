@@ -8,7 +8,7 @@ A free, open-source language learning app with a blue axolotl as its mascot.
 - **Courses are modular, like texture packs.** Anyone can create, share and install courses.
 - **Fully translatable.** Every text in the app comes from a language pack in [`lang/`](lang/).
 
-> **Status:** early development (Phase 3 of 7: lessons). Spaced repetition (FSRS) and statistics come next.
+> **Status:** early development (Phase 4 of 7: the learning system). Streaks, XP and the axolotl's reactions come next.
 
 ## Getting started
 
@@ -60,7 +60,7 @@ axolingo/
 ├── .github/workflows/   GitHub Actions: build and deploy to GitHub Pages
 ├── assets/              Artwork bundled by Vite: logo, app icon, mascot poses, language flags
 ├── courses/             Courses that ship with the app (Spanish A1 example)
-├── docs/                Course format and security documentation
+├── docs/                Course format, learning system and security documentation
 ├── lang/                Language packs for the app UI (en.json is the reference)
 ├── schema/              JSON Schemas for course files (generated)
 ├── scripts/             Node scripts (schema generator, course packer)
@@ -70,9 +70,12 @@ axolingo/
 │   ├── lib/
 │   │   ├── components/  Reusable UI components (Button, Card, CoursePreview …)
 │   │   ├── course/      Course format: schemas, types, limits
-│   │   ├── db/          IndexedDB storage (installed courses and their files)
+│   │   ├── db/          IndexedDB storage (courses, files, progress, memory states)
 │   │   ├── i18n/        Translation system: t(), plurals, fallbacks, validation
 │   │   ├── import/      Secure course import (.axo, folders, URLs)
+│   │   ├── lesson/      Lesson flow, answer checking, learning path
+│   │   ├── srs/         Spaced repetition (FSRS) and review rounds
+│   │   ├── stats/       Language score and statistics
 │   │   └── stores/      App settings (theme, storage helpers)
 │   └── routes/          Pages (SvelteKit file-based routing)
 └── static/              Files served as-is (favicon, app icons)
@@ -88,6 +91,11 @@ Imports inside the app use [subpath imports](https://nodejs.org/api/packages.htm
 - **Mistakes come back** at the end of the lesson until they're right. The result screen shows accuracy, time and number of exercises.
 - **Tips:** each unit has a page with its grammar explanations and words (with pronunciation).
 - **Keyboard:** Enter checks and continues, 1–4 pick an option, number keys work in match pairs, Backspace removes the last tile.
+- **Spaced repetition with [FSRS](https://github.com/open-spaced-repetition/ts-fsrs):** every word and grammar topic has its own memory state. Due items are collected in a **review** round; the course page and the start page show how much is due.
+- **Language score:** the number of words and grammar topics that sit securely, with a rough level (A1–C2) from the courses and a history chart.
+- **Statistics:** words learned, accuracy, study time, lessons and the hardest words.
+
+How grades, reviews and the score are worked out: **[docs/learning-system.md](docs/learning-system.md)**. Reminder notifications come with the mobile app (Phase 6).
 
 ## Courses
 

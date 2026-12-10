@@ -8,13 +8,19 @@
   interface Props {
     stats: SessionStats;
     durationMs: number;
-    checkpoint: boolean;
+    kind: 'lesson' | 'checkpoint' | 'review';
+    /** Words and grammar topics practised (graded for spaced repetition). */
+    practised: number;
     saveFailed: boolean;
     oncontinue: () => void;
-    onagain: () => void;
+    /** "Practise again", or for reviews "Keep reviewing". Hidden when not given. */
+    onagain?: () => void;
+    againLabel?: string;
   }
 
-  let { stats, durationMs, checkpoint, saveFailed, oncontinue, onagain }: Props = $props();
+  let { stats, durationMs, kind, practised, saveFailed, oncontinue, onagain, againLabel }: Props = $props();
+
+  const titles = { lesson: 'result.lesson', checkpoint: 'result.checkpoint', review: 'result.review' } as const;
 
   const percent = $derived(Math.round(stats.accuracy * 100));
   const perfect = $derived(stats.mistakes === 0 && stats.skipped < stats.exercises);
@@ -28,7 +34,7 @@
 <section class="result">
   <Mascot pose="wave" width={260} />
 
-  <h1 tabindex="-1" bind:this={heading}>{t(checkpoint ? 'result.checkpoint' : 'result.lesson')}</h1>
+  <h1 tabindex="-1" bind:this={heading}>{t(titles[kind])}</h1>
   {#if perfect}<p class="perfect">{t('result.perfect')}</p>{/if}
 
   <dl class="stats">
@@ -46,11 +52,17 @@
     </div>
   </dl>
 
+  {#if practised > 0 && !saveFailed}
+    <p class="practised">{t('result.practised', { count: practised })}</p>
+  {/if}
+
   {#if saveFailed}<p class="error" role="alert">{t('result.save_failed')}</p>{/if}
 
   <div class="actions">
     <Button wide onclick={oncontinue}>{t('result.continue')}</Button>
-    <Button variant="secondary" wide onclick={onagain}>{t('result.again')}</Button>
+    {#if onagain}
+      <Button variant="secondary" wide onclick={onagain}>{againLabel ?? t('result.again')}</Button>
+    {/if}
   </div>
 </section>
 
@@ -70,6 +82,12 @@
     font-size: clamp(1.75rem, 7vw, 2.25rem);
     color: var(--color-primary-text);
     outline: none;
+  }
+
+  .practised {
+    margin-top: calc(var(--space-2) * -1);
+    color: var(--color-text-muted);
+    font-weight: 700;
   }
 
   .perfect {

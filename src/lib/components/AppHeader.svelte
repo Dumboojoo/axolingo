@@ -1,4 +1,4 @@
-<!-- Top bar: app name on the start side, ∞ badge and settings on the end side. -->
+<!-- Top bar: app name on the start side, ∞ badge, statistics and settings on the end side. -->
 <script lang="ts">
   import { resolve } from '$app/paths';
   import appIconUrl from '#assets/app-icon.webp';
@@ -15,7 +15,10 @@
 
   <div class="actions">
     <InfinityBadge compact />
-    <a class="icon-link" href={resolve('/settings')} aria-label={t('nav.settings')}>
+    <a class="icon-link" href={resolve('/stats')} aria-label={t('nav.stats')} title={t('nav.stats')}>
+      <Icon name="chart" />
+    </a>
+    <a class="icon-link" href={resolve('/settings')} aria-label={t('nav.settings')} title={t('nav.settings')}>
       <Icon name="settings" />
     </a>
   </div>

@@ -5,11 +5,14 @@
  * - A wrongly answered exercise comes back at the end of the lesson, until it
  *   is answered correctly ("Fehler kommen wieder").
  * - Accuracy counts how many exercises were right at the first try.
+ * - Every word or grammar topic the exercises practise (`teaches`) gets one
+ *   grade for spaced repetition: the worst first try of the session.
  *
  * The `.svelte.ts` extension lets this class use $state, so components that
  * read it update automatically.
  */
 import type { Exercise } from '#lib/course/types.ts';
+import { gradeFor, worseGrade, type Grade } from '#lib/srs/grade.ts';
 import type { Verdict } from './answer-check.ts';
 
 export interface SessionItem {
@@ -46,6 +49,7 @@ export class LessonSession {
   #firstTry = 0;
   #mistakes = 0;
   #skipped = 0;
+  #grades = new Map<string, Grade>();
 
   constructor(exercises: readonly Exercise[]) {
     if (exercises.length === 0) throw new Error('A lesson needs at least one exercise.');
@@ -75,6 +79,14 @@ export class LessonSession {
     const mistakes = (result.mistakes ?? 0) + (correct ? 0 : 1);
     this.#mistakes += mistakes;
 
+    if (item.attempt === 0) {
+      const grade = gradeFor(result);
+      for (const id of item.exercise.teaches ?? []) {
+        const previous = this.#grades.get(id);
+        this.#grades.set(id, previous ? worseGrade(previous, grade) : grade);
+      }
+    }
+
     if (correct) {
       this.#cleared++;
       if (item.attempt === 0 && mistakes === 0) this.#firstTry++;
@@ -96,6 +108,11 @@ export class LessonSession {
 
   next(): void {
     if (!this.finished) this.#position++;
+  }
+
+  /** Grade per word or grammar topic ID, for spaced repetition. Skipped exercises don't grade. */
+  get grades(): ReadonlyMap<string, Grade> {
+    return this.#grades;
   }
 
   get stats(): SessionStats {

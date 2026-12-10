@@ -15,27 +15,35 @@
   import PageTitle from '#lib/components/PageTitle.svelte';
   import { languagePair, sourceText } from '#lib/components/course-text.ts';
   import { deleteCourse, getCourse, getCourseFile } from '#lib/db/courses.ts';
-  import type { InstalledCourse } from '#lib/db/database.ts';
+  import type { InstalledCourse, ItemState } from '#lib/db/database.ts';
+  import { getItemStates } from '#lib/db/learning.ts';
   import { getProgress } from '#lib/db/progress.ts';
-  import { formatBytes, t } from '#lib/i18n/index.ts';
+  import { formatBytes, formatRelative, t } from '#lib/i18n/index.ts';
   import { buildPath, currentNode, type NodeProgress } from '#lib/lesson/path.ts';
-  import { addCourseHref, lessonHref } from '#lib/routes.ts';
+  import { reviewSummary } from '#lib/srs/review.ts';
+  import { addCourseHref, lessonHref, reviewHref } from '#lib/routes.ts';
 
   const id = $derived(page.url.searchParams.get('id') ?? '');
   let entry = $state.raw<InstalledCourse>();
   let progress = $state.raw<NodeProgress[]>([]);
+  let items = $state.raw<ItemState[]>([]);
+  let loadedAt = $state(0);
   let loaded = $state(false);
 
   $effect(() => {
     const requested = id;
     let stale = false;
     loaded = false;
-    Promise.all([getCourse(requested), getProgress(requested)]).then(([found, nodes]) => {
-      if (stale) return;
-      entry = found;
-      progress = nodes;
-      loaded = true;
-    });
+    Promise.all([getCourse(requested), getProgress(requested), getItemStates([requested])]).then(
+      ([found, nodes, states]) => {
+        if (stale) return;
+        entry = found;
+        progress = nodes;
+        items = states;
+        loadedAt = Date.now();
+        loaded = true;
+      }
+    );
     return () => {
       stale = true;
     };
@@ -43,6 +51,7 @@
 
   const path = $derived(entry ? buildPath(entry.course, progress) : []);
   const next = $derived(currentNode(path));
+  const review = $derived(entry ? reviewSummary(items, entry.course, loadedAt) : undefined);
   const title = $derived(!loaded ? '' : entry ? entry.course.name : t('course.not_found.title'));
 
   let confirmingDelete = $state(false);
@@ -90,6 +99,25 @@
       <Button wide href={lessonHref(course.id, next.unitId, next.nodeId)}>{t('course.continue')}</Button>
     {:else}
       <p class="completed">{t('course.completed')}</p>
+    {/if}
+
+    {#if review && review.learned > 0}
+      <section class={['review', { due: review.due > 0 }]} aria-labelledby="review-title">
+        <span class="review-icon"><Icon name="refresh" size={26} /></span>
+        <div class="review-text">
+          <h2 id="review-title">{t('review.title')}</h2>
+          <p>
+            {#if review.due > 0}
+              {t('review.due', { count: review.due })}
+            {:else if review.nextDue}
+              {t('review.none_due', { when: formatRelative(review.nextDue, loadedAt) })}
+            {/if}
+          </p>
+        </div>
+        {#if review.due > 0}
+          <Button href={reviewHref(course.id)}>{t('review.start')}</Button>
+        {/if}
+      </section>
     {/if}
 
     <LearningPath courseId={course.id} {path} />
@@ -173,6 +201,59 @@
 
   h2 {
     font-size: 1.25rem;
+  }
+
+  .review {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    padding: var(--space-4);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+  }
+
+  .review.due {
+    border-color: var(--color-pink);
+    box-shadow: 0 var(--press-depth) 0 var(--color-pink);
+  }
+
+  .review-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-sunken);
+    color: var(--color-text-muted);
+  }
+
+  .due .review-icon {
+    background: var(--color-pink);
+    /* Dark plum: enough contrast on pink in both themes */
+    color: #4a0f2c;
+  }
+
+  .review-text {
+    display: flex;
+    flex: 1 1 12rem;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .review-text h2 {
+    font-size: 1.125rem;
+  }
+
+  .review-text p {
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  .review :global(.btn) {
+    flex: 1 1 10rem;
   }
 
   .details {

@@ -10,6 +10,7 @@
  * re-renders automatically when the language changes, no reload needed.
  */
 import type ReferenceFile from '#lang/en.json';
+import { daysBetween, localDay } from '#lib/stats/days.ts';
 import { readSetting, writeSetting } from '#lib/stores/storage.ts';
 import { parseLangPack } from './lang-pack';
 import { buildFallbackChain, completeness, resolveLanguage, translate } from './translate';
@@ -109,6 +110,37 @@ export function formatBytes(bytes: number): string {
     unit: megabytes ? 'megabyte' : 'kilobyte',
     maximumFractionDigits: 1
   }).format(value);
+}
+
+/** A time from now in the current UI language: "in 20 minutes", "in 5 hours", "tomorrow", "in 3 days". */
+export function formatRelative(time: number, now: number = Date.now()): string {
+  const format = new Intl.RelativeTimeFormat(current.code, { numeric: 'auto' });
+  const minutes = Math.round((time - now) / 60_000);
+  if (minutes < 60) return format.format(Math.max(1, minutes), 'minute');
+  const days = daysBetween(localDay(new Date(now)), localDay(new Date(time)));
+  if (days === 0) return format.format(Math.round(minutes / 60), 'hour');
+  return format.format(days, 'day');
+}
+
+/** A duration such as "12 min" or "3 h 5 min" in the current UI language. */
+export function formatDuration(ms: number): string {
+  const totalMinutes = Math.round(ms / 60_000);
+  const hours = Math.floor(totalMinutes / 60);
+  const unit = (value: number, name: 'hour' | 'minute') =>
+    new Intl.NumberFormat(current.code, { style: 'unit', unit: name, unitDisplay: 'short' }).format(value);
+  if (hours === 0) return unit(totalMinutes, 'minute');
+  const minutes = totalMinutes % 60;
+  return minutes === 0 ? unit(hours, 'hour') : `${unit(hours, 'hour')} ${unit(minutes, 'minute')}`;
+}
+
+/** A short date such as "3 Mar" / "3. März" in the current UI language. */
+export function formatDate(date: Date, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }): string {
+  return new Intl.DateTimeFormat(current.code, options).format(date);
+}
+
+/** A whole number in the current UI language, e.g. "1,234" / "1.234". */
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat(current.code).format(value);
 }
 
 export interface LanguageInfo {

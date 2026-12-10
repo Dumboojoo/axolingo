@@ -5,7 +5,8 @@ import { importCourseArchive, type ImportPreview } from '#lib/import/index.ts';
 import { validCourse, zip } from '#lib/import/test-helpers.ts';
 import { deleteCourse, getCourse, getCourseFile, installCourse, listCourses } from './courses.ts';
 import { openDatabase, type AxolingoDatabase } from './database.ts';
-import { getProgress, recordLesson } from './progress.ts';
+import { getScoreHistory, saveScore } from './learning.ts';
+import { getProgress, recordSession } from './progress.ts';
 
 let db: AxolingoDatabase;
 let testRun = 0;
@@ -22,26 +23,48 @@ async function preview(changes: { id?: string; version?: string; name?: string }
   return result.preview;
 }
 
-function finished(courseId: string, accuracy: number) {
+function finished(courseId: string, accuracy: number, grades: Record<string, 'again' | 'hard' | 'good'> = {}, nodeId = 'hello') {
   return {
     courseId,
-    unitId: 'basics',
-    nodeId: 'hello',
+    unitId: nodeId === '#review' ? '' : 'basics',
+    nodeId,
     startedAt: 1000,
     finishedAt: 2000,
-    stats: { exercises: 3, firstTry: Math.round(accuracy * 3), mistakes: 0, skipped: 0, accuracy }
+    stats: { exercises: 3, firstTry: Math.round(accuracy * 3), mistakes: 0, skipped: 0, accuracy },
+    grades: new Map(Object.entries(grades))
   };
 }
 
 describe('learning progress', () => {
   it('counts completions and keeps the best accuracy', async () => {
-    await recordLesson(finished('c', 0.5), db);
-    await recordLesson(finished('c', 1), db);
-    const progress = await recordLesson(finished('c', 0.75), db);
+    await recordSession(finished('c', 0.5), db);
+    await recordSession(finished('c', 1), db);
+    const progress = await recordSession(finished('c', 0.75), db);
 
     expect(progress).toMatchObject({ completions: 3, bestAccuracy: 1, lastCompletedAt: 2000 });
     expect(await getProgress('c', db)).toEqual([progress]);
     expect(await db.sessions.count()).toBe(3);
+  });
+
+  it('stores a memory state per practised item and counts right and wrong sessions', async () => {
+    await recordSession(finished('c', 1, { hola: 'good', adios: 'again' }), db);
+    await recordSession(finished('c', 1, { hola: 'hard', adios: 'good' }), db);
+
+    const hola = await db.items.get(['c', 'hola']);
+    const adios = await db.items.get(['c', 'adios']);
+    expect(hola).toMatchObject({ right: 2, wrong: 0, firstSeenAt: 2000 });
+    expect(adios).toMatchObject({ right: 1, wrong: 1 });
+    expect(hola?.card.reps).toBe(2);
+    expect(hola?.due).toBe(hola?.card.dueAt.getTime());
+    expect(hola!.due).toBeGreaterThan(2000);
+  });
+
+  it('records reviews without touching the learning path', async () => {
+    const progress = await recordSession(finished('c', 1, { hola: 'good' }, '#review'), db);
+    expect(progress).toBeUndefined();
+    expect(await getProgress('c', db)).toEqual([]);
+    expect(await db.sessions.count()).toBe(1);
+    expect(await db.items.count()).toBe(1);
   });
 });
 
@@ -78,8 +101,8 @@ describe('course storage', () => {
   it('deletes a course with its files and progress, without touching other courses', async () => {
     await installCourse(await preview({ id: 'keep.me' }), db);
     await installCourse(await preview({ id: 'delete.me' }), db);
-    await recordLesson(finished('keep.me', 1), db);
-    await recordLesson(finished('delete.me', 1), db);
+    await recordSession(finished('keep.me', 1), db);
+    await recordSession(finished('delete.me', 1), db);
     await deleteCourse('delete.me', db);
 
     expect(await getCourse('delete.me', db)).toBeUndefined();
@@ -90,9 +113,25 @@ describe('course storage', () => {
     expect(await getProgress('keep.me', db)).toHaveLength(1);
   });
 
+  it('deletes the memory states of a course, and the score history once no course teaches the language', async () => {
+    await installCourse(await preview({ id: 'one' }), db);
+    await installCourse(await preview({ id: 'two' }), db);
+    await recordSession(finished('one', 1, { hola: 'good' }), db);
+    await recordSession(finished('two', 1, { hola: 'good' }), db);
+    await saveScore({ language: 'es', day: '2026-01-01', score: 3, words: 3, grammar: 0 }, db);
+
+    await deleteCourse('one', db);
+    expect(await db.items.where('courseId').equals('one').count()).toBe(0);
+    expect(await db.items.where('courseId').equals('two').count()).toBe(1);
+    expect(await getScoreHistory('es', db)).toHaveLength(1);
+
+    await deleteCourse('two', db);
+    expect(await getScoreHistory('es', db)).toEqual([]);
+  });
+
   it('keeps the progress when a course is updated', async () => {
     await installCourse(await preview({ version: '1.0.0' }), db);
-    await recordLesson(finished('test.course', 1), db);
+    await recordSession(finished('test.course', 1), db);
     await installCourse(await preview({ version: '1.1.0' }), db);
     expect(await getProgress('test.course', db)).toHaveLength(1);
   });

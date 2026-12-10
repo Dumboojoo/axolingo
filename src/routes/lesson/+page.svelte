@@ -1,7 +1,8 @@
 <!--
-  Playing a lesson or a checkpoint:
+  Playing a lesson, a checkpoint or a review:
     /lesson?course=<id>&unit=<unit id>&lesson=<lesson id>
     /lesson?course=<id>&unit=<unit id>&checkpoint=1
+    /lesson?course=<id>&review=1
 
   Keyboard: Enter = check / continue, 1–4 = pick an option.
 -->
@@ -23,22 +24,27 @@
   import TranslateExercise from '#lib/components/exercises/TranslateExercise.svelte';
   import WordBankExercise from '#lib/components/exercises/WordBankExercise.svelte';
   import type { CheckResult, ExerciseContext, ExerciseHandle } from '#lib/components/exercises/types.ts';
-  import type { Exercise, GrammarItem } from '#lib/course/types.ts';
-  import { getCourse } from '#lib/db/courses.ts';
-  import { recordLesson } from '#lib/db/progress.ts';
+  import type { Course, Exercise, GrammarItem } from '#lib/course/types.ts';
+  import { getCourse, listCourses } from '#lib/db/courses.ts';
+  import { getItemStates } from '#lib/db/learning.ts';
+  import { recordSession } from '#lib/db/progress.ts';
   import { t } from '#lib/i18n/index.ts';
   import { specialCharacters } from '#lib/lesson/characters.ts';
-  import { CHECKPOINT } from '#lib/lesson/path.ts';
+  import { CHECKPOINT, REVIEW } from '#lib/lesson/path.ts';
   import { LessonSession, checkpointExercises, type SessionStats } from '#lib/lesson/session.svelte.ts';
   import { stopSpeaking } from '#lib/lesson/speech.ts';
+  import { dueStates, reviewExercises } from '#lib/srs/review.ts';
+  import { updateScore } from '#lib/stats/overview.ts';
   import { courseHref } from '#lib/routes.ts';
 
   interface Lesson {
-    title: string;
+    course: Course;
+    /** Undefined for reviews (their title comes from the language pack). */
+    title?: string;
     unitId: string;
     nodeId: string;
-    /** New exercises for every round (checkpoints pick a new mix). */
-    exercises: () => Exercise[];
+    /** New exercises for every round (checkpoints pick a new mix, reviews what is due now). */
+    exercises: () => Promise<Exercise[]>;
     context: ExerciseContext;
     grammar: Map<string, GrammarItem>;
   }
@@ -46,9 +52,15 @@
   const query = page.url.searchParams;
   const courseId = query.get('course') ?? '';
   const isCheckpoint = query.has('checkpoint');
+  const isReview = query.has('review');
+  const kind = isReview ? 'review' : isCheckpoint ? 'checkpoint' : 'lesson';
 
   let lesson = $state.raw<Lesson | null>();
   let session = $state.raw<LessonSession>();
+  /** A review with nothing due. */
+  let empty = $state(false);
+  /** Items still due after a review round. */
+  let moreDue = $state(0);
   let startedAt = $state(0);
   let finishedAt = $state(0);
 
@@ -73,41 +85,61 @@
   });
 
   async function load() {
-    const installed = await getCourse(courseId);
-    const course = installed?.course;
-    const unit = course?.units.find((candidate) => candidate.id === query.get('unit'));
-    const found = isCheckpoint ? unit : unit?.lessons.find((candidate) => candidate.id === query.get('lesson'));
-    if (!course || !unit || !found) {
+    const course = (await getCourse(courseId))?.course;
+    if (!course) {
       lesson = null;
       return;
     }
-
-    const grammar = new Map(course.units.flatMap((u) => u.grammar.map((entry) => [entry.id, entry] as const)));
-    const single = unit.lessons.find((candidate) => candidate === found);
-    lesson = {
-      title: found.title,
-      unitId: unit.id,
-      nodeId: single ? single.id : CHECKPOINT,
-      exercises: () => (single ? single.exercises : checkpointExercises(unit.lessons)),
+    const shared = {
+      course,
       context: {
         courseId,
         targetLanguage: course.target_language,
         sourceLanguage: course.source_language,
         specialCharacters: specialCharacters(course)
       },
-      grammar
+      grammar: new Map(course.units.flatMap((u) => u.grammar.map((entry) => [entry.id, entry] as const)))
     };
+
+    if (isReview) {
+      lesson = { ...shared, unitId: '', nodeId: REVIEW, exercises: () => dueExercises(course) };
+    } else {
+      const unit = course.units.find((candidate) => candidate.id === query.get('unit'));
+      const single = isCheckpoint ? undefined : unit?.lessons.find((candidate) => candidate.id === query.get('lesson'));
+      if (!unit || (!isCheckpoint && !single)) {
+        lesson = null;
+        return;
+      }
+      lesson = {
+        ...shared,
+        title: single ? single.title : unit.title,
+        unitId: unit.id,
+        nodeId: single ? single.id : CHECKPOINT,
+        exercises: async () => (single ? single.exercises : checkpointExercises(unit.lessons))
+      };
+    }
     start();
   }
 
-  function start() {
+  async function dueExercises(course: Course): Promise<Exercise[]> {
+    const due = dueStates(await getItemStates([course.id]), course, Date.now());
+    return reviewExercises(
+      course,
+      due.map((state) => state.itemId)
+    );
+  }
+
+  async function start() {
     if (!lesson) return;
-    session = new LessonSession(lesson.exercises());
+    const exercises = await lesson.exercises();
+    empty = exercises.length === 0;
+    session = empty ? undefined : new LessonSession(exercises);
     startedAt = Date.now();
     finishedAt = 0;
     ready = false;
     result = undefined;
     saveFailed = false;
+    moreDue = 0;
   }
 
   function check() {
@@ -145,17 +177,26 @@
     if (!session || !lesson) return;
     finishedAt = Date.now();
     try {
-      await recordLesson({
+      await recordSession({
         courseId,
         unitId: lesson.unitId,
         nodeId: lesson.nodeId,
         startedAt,
         finishedAt,
-        stats: session.stats
+        stats: session.stats,
+        grades: session.grades
       });
     } catch (error) {
       console.error(error);
       saveFailed = true;
+      return;
+    }
+    try {
+      await updateScore(lesson.course.target_language, await listCourses());
+      if (isReview) moreDue = dueStates(await getItemStates([courseId]), lesson.course, Date.now()).length;
+    } catch (error) {
+      // The session is saved; only the score of today or the due count is missing.
+      console.error(error);
     }
   }
 
@@ -186,7 +227,7 @@
 <svelte:window {onkeydown} />
 
 <svelte:head>
-  <title>{lesson ? `${lesson.title} · ` : ''}{t('app.name')}</title>
+  <title>{lesson ? `${lesson.title ?? t('review.title')} · ` : ''}{t('app.name')}</title>
 </svelte:head>
 
 {#if lesson === null}
@@ -196,16 +237,26 @@
       <Button href={courseHref(courseId)}>{t('unit.back')}</Button>
     </Card>
   </main>
+{:else if lesson && empty}
+  <main class="missing">
+    <Card>
+      <h1>{t('review.empty.title')}</h1>
+      <p>{t('review.empty.text')}</p>
+      <Button href={courseHref(courseId)}>{t('unit.back')}</Button>
+    </Card>
+  </main>
 {:else if lesson && session}
   <div class="lesson">
     {#if finishedStats}
       <LessonResult
         stats={finishedStats}
         durationMs={finishedAt - startedAt}
-        checkpoint={isCheckpoint}
+        {kind}
+        practised={session.grades.size}
         {saveFailed}
         oncontinue={leave}
-        onagain={start}
+        onagain={!isReview ? start : moreDue > 0 ? start : undefined}
+        againLabel={isReview ? t('result.more', { count: moreDue }) : undefined}
       />
     {:else if item}
       <header class="top">

@@ -1,4 +1,7 @@
-<!-- An installed course in the course list. The whole card is a link to the course page. -->
+<!--
+  An installed course in the course list. The whole card is a link to the
+  course page. `due` shows how many words and topics wait for a review.
+-->
 <script lang="ts">
   import type { InstalledCourse } from '#lib/db/database.ts';
   import { getCourseFile } from '#lib/db/courses.ts';
@@ -6,8 +9,9 @@
   import { courseHref } from '#lib/routes.ts';
   import CourseIcon from './CourseIcon.svelte';
   import CourseStats from './CourseStats.svelte';
+  import Icon from './Icon.svelte';
 
-  let { installed }: { installed: InstalledCourse } = $props();
+  let { installed, due = 0 }: { installed: InstalledCourse; due?: number } = $props();
 
   const course = $derived(installed.course);
   const icon = $derived(course.icon ? getCourseFile(course.id, course.icon) : undefined);
@@ -25,6 +29,9 @@
       {#if course.level}· {course.level}{/if}
     </span>
     <CourseStats stats={installed.stats} compact />
+    {#if due > 0}
+      <span class="due"><Icon name="refresh" size={16} />{t('review.due_short', { count: due })}</span>
+    {/if}
   </span>
 </a>
 
@@ -71,6 +78,20 @@
   .languages {
     color: var(--color-text-muted);
     font-weight: 600;
+  }
+
+  .due {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--color-pink);
+    color: #4a0f2c;
+    font-size: 0.875rem;
+    font-weight: 800;
   }
 
   @media (prefers-reduced-motion: reduce) {

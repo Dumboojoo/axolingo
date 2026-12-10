@@ -10,6 +10,8 @@ import type { Course, Unit } from '#lib/course/types.ts';
 
 /** Node ID of a unit's checkpoint. Lesson IDs can't start with "#", so it never collides. */
 export const CHECKPOINT = '#checkpoint';
+/** Node ID stored for review sessions, which aren't part of the path. */
+export const REVIEW = '#review';
 
 export type NodeState = 'done' | 'current' | 'locked';
 

@@ -68,13 +68,23 @@ export function getCourse(
   return db.courses.get(id);
 }
 
-/** Removes a course with all of its files and the learning progress in it. */
+/**
+ * Removes a course with all of its files and the learning progress in it. The
+ * score history of its language goes too, unless another course teaches it.
+ */
 export async function deleteCourse(id: string, db: AxolingoDatabase = getDatabase()): Promise<void> {
-  await db.transaction('rw', [db.courses, db.courseFiles, db.progress, db.sessions], async () => {
+  const tables = [db.courses, db.courseFiles, db.progress, db.sessions, db.items, db.scores];
+  await db.transaction('rw', tables, async () => {
+    const language = (await db.courses.get(id))?.course.target_language;
     await db.courseFiles.where('courseId').equals(id).delete();
     await db.progress.where('courseId').equals(id).delete();
     await db.sessions.where('courseId').equals(id).delete();
+    await db.items.where('courseId').equals(id).delete();
     await db.courses.delete(id);
+    if (language) {
+      const others = await db.courses.filter((other) => other.course.target_language === language).count();
+      if (others === 0) await db.scores.where('language').equals(language).delete();
+    }
   });
 }
 

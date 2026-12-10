@@ -8,12 +8,23 @@
   import Logo from '#lib/components/Logo.svelte';
   import Mascot from '#lib/components/Mascot.svelte';
   import { listCourses } from '#lib/db/courses.ts';
+  import { getItemStates } from '#lib/db/learning.ts';
   import { t, type MessageKey } from '#lib/i18n/index.ts';
   import { BUNDLED_COURSES } from '#lib/import/bundled.ts';
+  import { dueStates } from '#lib/srs/review.ts';
   import { addCourseHref } from '#lib/routes.ts';
 
-  /** Updates by itself whenever a course is installed or deleted (also in other tabs). */
-  const courses = liveQuery(() => listCourses());
+  /**
+   * The installed courses with the number of items due for review. Updates by
+   * itself whenever a course is installed or deleted, or a session is saved
+   * (also in other tabs).
+   */
+  const courses = liveQuery(async () => {
+    const list = await listCourses();
+    const states = await getItemStates(list.map((installed) => installed.id));
+    const now = Date.now();
+    return list.map((installed) => ({ installed, due: dueStates(states, installed.course, now).length }));
+  });
 
   const features: { title: MessageKey; text: MessageKey; accent: string }[] = [
     {
@@ -47,8 +58,8 @@
     <section class="courses" aria-labelledby="courses-title">
       <h2 id="courses-title">{t('home.courses.title')}</h2>
       <ul>
-        {#each $courses as installed (installed.id)}
-          <li><CourseCard {installed} /></li>
+        {#each $courses as { installed, due } (installed.id)}
+          <li><CourseCard {installed} {due} /></li>
         {/each}
       </ul>
       <Button variant="secondary" wide href={addCourseHref()}>

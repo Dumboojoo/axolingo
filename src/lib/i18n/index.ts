@@ -6,6 +6,10 @@ export {
   listLanguages,
   languageName,
   formatBytes,
+  formatDate,
+  formatDuration,
+  formatNumber,
+  formatRelative,
   REFERENCE_LANGUAGE,
   type LanguageInfo,
   type MessageKey

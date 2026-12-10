@@ -164,7 +164,10 @@ Each file in `lessons/` is one lesson:
 
 A lesson has 1–200 exercises. Every exercise may have a `teaches` list with the IDs
 of the words and grammar topics it practises. Spaced repetition uses these to
-decide what you should review.
+decide what you should review, and review rounds reuse your exercises through
+them. **Give every exercise a `teaches` list:** words and topics that no exercise
+practises are never reviewed and never count for the language score.
+See [the learning system](learning-system.md) for the details.
 
 ### `choice`: multiple choice
 
