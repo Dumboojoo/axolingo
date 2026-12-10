@@ -1,0 +1,10 @@
+# Store text files with LF line endings, also when committing from Windows.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp3 binary
+*.ogg binary
+*.woff2 binary
+*.axo binary

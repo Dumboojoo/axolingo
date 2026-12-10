@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Placeholder favicon: replace once the final square app icon exists. -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#4aa3f5"/>
+  <rect x="2" y="50" width="60" height="12" rx="6" fill="#1a3f8f" opacity="0.35"/>
+  <g transform="translate(8 8)" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 24C20 19 16.4 16 12.4 16a8 8 0 0 0 0 16c4 0 7.6-3 11.6-8Zm0 0c4 5 7.6 8 11.6 8a8 8 0 0 0 0-16c-4 0-7.6 3-11.6 8Z"/>
+  </g>
+</svg>

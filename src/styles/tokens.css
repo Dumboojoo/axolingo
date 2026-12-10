@@ -1,0 +1,102 @@
+/*
+ * Design tokens: every colour, radius and spacing value the UI uses.
+ * Components only reference these variables, so light/dark mode (and any future
+ * theme) is a matter of changing this file.
+ *
+ * Contrast: text colours meet WCAG AA (≥ 4.5:1) on their backgrounds. That's why
+ * buttons use a slightly darker blue than the logo's light blue: white text on
+ * #4aa3f5 would only reach about 2.7:1.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --color-brand: #4aa3f5; /* axolotl blue from the logo */
+  --color-brand-soft: #dcedfd;
+  --color-navy: #1a3f8f;
+  --color-pink: #f48fb1; /* axolotl mouth */
+  --color-pink-soft: #fde4ee;
+
+  /* Primary action */
+  --color-primary: #1d74d0;
+  --color-primary-edge: #15589f; /* bottom edge of 3D buttons */
+  --color-on-primary: #ffffff;
+  --color-primary-text: #1a64b5; /* blue text and links on light surfaces */
+
+  /* Feedback: green = correct, red/orange = wrong */
+  --color-success: #1b8045;
+  --color-success-edge: #135f33;
+  --color-success-soft: #dff5e7;
+  --color-danger: #d93a2b;
+  --color-danger-edge: #a82a1e;
+  --color-danger-soft: #fde5e2;
+  --color-warning: #f08c1a;
+
+  /* Surfaces and text */
+  --color-bg: #f4f8fe;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #eaf1fb;
+  --color-border: #dce6f2;
+  --color-border-strong: #c3d3e8;
+  --color-text: #14284b;
+  --color-text-muted: #4f6185;
+  --color-disabled: #e3e9f2;
+  --color-disabled-edge: #c9d3e1;
+  --color-focus: #1a3f8f;
+
+  /* Shape */
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --radius-full: 999px;
+  --press-depth: 4px; /* how far 3D buttons travel when pressed */
+  --pixel: 6px; /* size of the decorative pixel squares from the logo */
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Layout and type */
+  --content-width: 42rem;
+  --font-body: 'Nunito Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-brand: #5ab0fa;
+  --color-brand-soft: #1b3358;
+  --color-navy: #9cc4ff;
+  --color-pink: #ff9cc2;
+  --color-pink-soft: #4a2238;
+
+  --color-primary: #1d74d0;
+  --color-primary-edge: #0f4a8a;
+  --color-on-primary: #ffffff;
+  --color-primary-text: #7cbcff;
+
+  --color-success: #1b8045;
+  --color-success-edge: #0f5a2f;
+  --color-success-soft: #133a25;
+  --color-danger: #d93a2b;
+  --color-danger-edge: #9a2418;
+  --color-danger-soft: #4a1b17;
+  --color-warning: #f5a23d;
+
+  --color-bg: #0e1a2f;
+  --color-surface: #16243f;
+  --color-surface-sunken: #111d34;
+  --color-border: #263759;
+  --color-border-strong: #33496f;
+  --color-text: #eaf2ff;
+  --color-text-muted: #a3b3d1;
+  --color-disabled: #223252;
+  --color-disabled-edge: #1a2741;
+  --color-focus: #ff9cc2;
+}

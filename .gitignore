@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+/build/
+/.svelte-kit/
+
+# Environment and local settings
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Vite
+vite.config.*.timestamp-*
+
+# Personal planning notes and source images (not part of the project)
+/Axolingo-Prompt.md
+/Gemini_Generated_Image_*.png
