@@ -44,6 +44,8 @@
   --unit-5: #b35900;
   --chart-line: #1d74d0; /* the score chart (checked for contrast and lightness) */
   --color-gold: #f5b82e; /* finished checkpoints */
+  --color-flame: #f2760c; /* the streak flame */
+  --color-flame-text: #b04f00; /* orange text on light surfaces */
   --color-gold-edge: #c98d0e;
 
   /* Surfaces and text */
@@ -116,4 +118,6 @@
   --color-disabled-edge: #1a2741;
   --color-focus: #ff9cc2;
   --chart-line: #4aa3f5;
+  --color-flame: #ff9a3c;
+  --color-flame-text: #ffb066;
 }

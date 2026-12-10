@@ -8,7 +8,7 @@ A free, open-source language learning app with a blue axolotl as its mascot.
 - **Courses are modular, like texture packs.** Anyone can create, share and install courses.
 - **Fully translatable.** Every text in the app comes from a language pack in [`lang/`](lang/).
 
-> **Status:** early development (Phase 4 of 7: the learning system). Streaks, XP and the axolotl's reactions come next.
+> **Status:** early development (Phase 5 of 7: motivation). Offline use as an installable app, backups and the Android and Windows apps come next.
 
 ## Getting started
 
@@ -60,7 +60,7 @@ axolingo/
 ├── .github/workflows/   GitHub Actions: build and deploy to GitHub Pages
 ├── assets/              Artwork bundled by Vite: logo, app icon, mascot poses, language flags
 ├── courses/             Courses that ship with the app (Spanish A1 example)
-├── docs/                Course format, learning system and security documentation
+├── docs/                Course format, learning system, motivation and security documentation
 ├── lang/                Language packs for the app UI (en.json is the reference)
 ├── schema/              JSON Schemas for course files (generated)
 ├── scripts/             Node scripts (schema generator, course packer)
@@ -70,13 +70,14 @@ axolingo/
 │   ├── lib/
 │   │   ├── components/  Reusable UI components (Button, Card, CoursePreview …)
 │   │   ├── course/      Course format: schemas, types, limits
-│   │   ├── db/          IndexedDB storage (courses, files, progress, memory states)
+│   │   ├── db/          IndexedDB storage (courses, files, progress, memory states, days, achievements)
+│   │   ├── game/        XP, streaks and freezes, achievements, sounds
 │   │   ├── i18n/        Translation system: t(), plurals, fallbacks, validation
 │   │   ├── import/      Secure course import (.axo, folders, URLs)
 │   │   ├── lesson/      Lesson flow, answer checking, learning path
 │   │   ├── srs/         Spaced repetition (FSRS) and review rounds
 │   │   ├── stats/       Language score and statistics
-│   │   └── stores/      App settings (theme, storage helpers)
+│   │   └── stores/      App settings (theme, daily goal, sounds, storage helpers)
 │   └── routes/          Pages (SvelteKit file-based routing)
 └── static/              Files served as-is (favicon, app icons)
 ```
@@ -96,6 +97,17 @@ Imports inside the app use [subpath imports](https://nodejs.org/api/packages.htm
 - **Statistics:** words learned, accuracy, study time, lessons and the hardest words.
 
 How grades, reviews and the score are worked out: **[docs/learning-system.md](docs/learning-system.md)**. Reminder notifications come with the mobile app (Phase 6).
+
+## Motivation
+
+- **XP** for every lesson, checkpoint and review, with a bonus for no mistakes and for **combos** (5 right answers in a row).
+- **Daily goal** of 10, 20, 50 or 100 XP, chosen in the settings.
+- **Flame (streak):** days in a row with at least one lesson or review, shown in the top bar. **Streak freezes** save the flame on a day off; they're earned with XP, never bought.
+- **Achievements** for milestones such as streaks, words learned and XP, with progress on the statistics page.
+- **Axo reacts:** a hop for right answers, a comforting sway and a kind word for mistakes, and a jump with pixel confetti for milestones (no animations with *reduce motion*).
+- **Sounds** generated in the browser (no audio files), switchable in the settings.
+
+All rules and numbers: **[docs/motivation.md](docs/motivation.md)**.
 
 ## Courses
 

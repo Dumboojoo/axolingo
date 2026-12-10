@@ -7,11 +7,14 @@
  * - Accuracy counts how many exercises were right at the first try.
  * - Every word or grammar topic the exercises practise (`teaches`) gets one
  *   grade for spaced repetition: the worst first try of the session.
+ * - A combo counts right answers in a row (also repetitions); a wrong answer
+ *   ends it. Every XP_RULES.comboLength in a row is worth bonus XP.
  *
  * The `.svelte.ts` extension lets this class use $state, so components that
  * read it update automatically.
  */
 import type { Exercise } from '#lib/course/types.ts';
+import { XP_RULES } from '#lib/game/xp.ts';
 import { gradeFor, worseGrade, type Grade } from '#lib/srs/grade.ts';
 import type { Verdict } from './answer-check.ts';
 
@@ -38,6 +41,10 @@ export interface SessionStats {
   skipped: number;
   /** firstTry / (exercises − skipped), 0–1. 1 if everything was skipped. */
   accuracy: number;
+  /** Longest run of right answers. */
+  bestCombo: number;
+  /** How often a run reached a full combo (every XP_RULES.comboLength answers). */
+  combos: number;
 }
 
 export class LessonSession {
@@ -50,6 +57,9 @@ export class LessonSession {
   #mistakes = 0;
   #skipped = 0;
   #grades = new Map<string, Grade>();
+  #combo = $state(0);
+  #bestCombo = 0;
+  #combos = 0;
 
   constructor(exercises: readonly Exercise[]) {
     if (exercises.length === 0) throw new Error('A lesson needs at least one exercise.');
@@ -88,6 +98,14 @@ export class LessonSession {
     }
 
     if (correct) {
+      this.#combo++;
+      this.#bestCombo = Math.max(this.#bestCombo, this.#combo);
+      if (this.#combo % XP_RULES.comboLength === 0) this.#combos++;
+    } else {
+      this.#combo = 0;
+    }
+
+    if (correct) {
       this.#cleared++;
       if (item.attempt === 0 && mistakes === 0) this.#firstTry++;
     } else {
@@ -110,6 +128,11 @@ export class LessonSession {
     if (!this.finished) this.#position++;
   }
 
+  /** Right answers in a row so far (0 after a mistake). */
+  get combo(): number {
+    return this.#combo;
+  }
+
   /** Grade per word or grammar topic ID, for spaced repetition. Skipped exercises don't grade. */
   get grades(): ReadonlyMap<string, Grade> {
     return this.#grades;
@@ -122,7 +145,9 @@ export class LessonSession {
       firstTry: this.#firstTry,
       mistakes: this.#mistakes,
       skipped: this.#skipped,
-      accuracy: counted === 0 ? 1 : this.#firstTry / counted
+      accuracy: counted === 0 ? 1 : this.#firstTry / counted,
+      bestCombo: this.#bestCombo,
+      combos: this.#combos
     };
   }
 }

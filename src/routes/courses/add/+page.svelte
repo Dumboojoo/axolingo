@@ -19,6 +19,8 @@
   import IssueList from '#lib/components/IssueList.svelte';
   import PageTitle from '#lib/components/PageTitle.svelte';
   import { getCourse, installCourse } from '#lib/db/courses.ts';
+  import { unlockAchievements } from '#lib/game/state.ts';
+  import { getDailyGoal } from '#lib/stores/preferences.svelte.ts';
   import { t } from '#lib/i18n/index.ts';
   import { BUNDLED_COURSES, importBundled } from '#lib/import/bundled.ts';
   import {
@@ -108,6 +110,8 @@
     step = current;
     try {
       const installed = await installCourse(current.preview);
+      // "Install a course of your own": the notification shows it.
+      void unlockAchievements(getDailyGoal()).catch((error) => console.error(error));
       await goto(courseHref(installed.id));
     } catch (error) {
       console.error(error);

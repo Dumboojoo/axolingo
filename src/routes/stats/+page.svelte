@@ -1,10 +1,12 @@
 <!--
-  Statistics per learned language: the language score with its level and
-  history, a few key numbers, and the hardest words.
+  Statistics: today (daily goal, flame, freezes), then per learned language the
+  language score with its level and history, a few key numbers and the hardest
+  words, and finally all achievements.
 -->
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
+  import AchievementBadge from '#lib/components/AchievementBadge.svelte';
   import Button from '#lib/components/Button.svelte';
   import Card from '#lib/components/Card.svelte';
   import LanguageFlag from '#lib/components/LanguageFlag.svelte';
@@ -14,12 +16,16 @@
   import RichText from '#lib/components/RichText.svelte';
   import ScoreChart from '#lib/components/ScoreChart.svelte';
   import SpeakButton from '#lib/components/SpeakButton.svelte';
+  import TodayCard from '#lib/components/TodayCard.svelte';
   import { listCourses } from '#lib/db/courses.ts';
   import type { InstalledCourse } from '#lib/db/database.ts';
+  import { gameState } from '#lib/game/live.svelte.ts';
+  import { listAchievements, type AchievementOverview } from '#lib/game/state.ts';
   import { formatDuration, formatNumber, languageName, t } from '#lib/i18n/index.ts';
   import { localDay } from '#lib/stats/days.ts';
   import { loadOverview, targetLanguages, type LanguageOverview } from '#lib/stats/overview.ts';
   import { LEVEL_REACHED } from '#lib/stats/score.ts';
+  import { getDailyGoal } from '#lib/stores/preferences.svelte.ts';
 
   /** The chart shows at most this many days. */
   const HISTORY_DAYS = 90;
@@ -28,12 +34,14 @@
   let language = $state<string>();
   let overview = $state.raw<LanguageOverview>();
   let explainOpen = $state(false);
+  let achievements = $state.raw<AchievementOverview[]>([]);
 
   const languages = $derived(
     installed ? targetLanguages(installed).sort((a, b) => languageName(a).localeCompare(languageName(b))) : []
   );
 
   onMount(() => {
+    listAchievements(getDailyGoal()).then((list) => (achievements = list));
     listCourses().then((list) => {
       installed = list;
       language = languages[0];
@@ -62,6 +70,15 @@
     return overview.history.filter((snapshot) => snapshot.day >= since);
   });
   const percent = (share: number) => Math.round(share * 100);
+  const unlocked = $derived(achievements.filter((entry) => entry.record).length);
+  // Unlocked first (newest first), then the closest to being unlocked.
+  const sortedAchievements = $derived(
+    [...achievements].sort(
+      (a, b) =>
+        (b.record?.unlockedAt ?? -1) - (a.record?.unlockedAt ?? -1) ||
+        b.value / b.achievement.target - a.value / a.achievement.target
+    )
+  );
 </script>
 
 <svelte:head>
@@ -69,6 +86,10 @@
 </svelte:head>
 
 <PageTitle title={t('stats.title')} />
+
+{#if gameState() && (gameState()!.totalXp > 0 || gameState()!.streak.longest > 0)}
+  <TodayCard game={gameState()!} goal={getDailyGoal()} detailed />
+{/if}
 
 {#if installed && languages.length === 0}
   <Card>
@@ -206,6 +227,27 @@
   {/if}
 {/if}
 
+{#if achievements.length > 0}
+  <Card>
+    <div class="achievements-head">
+      <h2>{t('achievements.title')}</h2>
+      <p class="muted">{t('achievements.unlocked', { count: unlocked, total: achievements.length })}</p>
+    </div>
+    <ul class="achievements">
+      {#each sortedAchievements as entry (entry.achievement.id)}
+        <li>
+          <AchievementBadge
+            achievement={entry.achievement}
+            done={!!entry.record}
+            value={entry.value}
+            unlockedAt={entry.record?.unlockedAt}
+          />
+        </li>
+      {/each}
+    </ul>
+  </Card>
+{/if}
+
 <Modal open={explainOpen} title={t('stats.explain.title')} onclose={() => (explainOpen = false)}>
   <RichText text={t('stats.explain.text')} />
 </Modal>
@@ -217,6 +259,23 @@
 
   .muted {
     color: var(--color-text-muted);
+  }
+
+  .achievements-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .achievements {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--space-4) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .languages {

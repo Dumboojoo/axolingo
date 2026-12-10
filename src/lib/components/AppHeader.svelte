@@ -2,6 +2,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import appIconUrl from '#assets/app-icon.webp';
+  import { gameState } from '#lib/game/live.svelte.ts';
   import { t } from '#lib/i18n/index.ts';
   import Icon from './Icon.svelte';
   import InfinityBadge from './InfinityBadge.svelte';
@@ -15,6 +16,17 @@
 
   <div class="actions">
     <InfinityBadge compact />
+    {#if gameState()}
+      {@const streak = gameState()!.streak}
+      <a
+        class={['flame', { lit: streak.activeToday }]}
+        href={resolve('/stats')}
+        aria-label={t('nav.streak', { count: streak.current })}
+        title={t('nav.streak', { count: streak.current })}
+      >
+        <Icon name="flame" size={22} />{streak.current}
+      </a>
+    {/if}
     <a class="icon-link" href={resolve('/stats')} aria-label={t('nav.stats')} title={t('nav.stats')}>
       <Icon name="chart" />
     </a>
@@ -72,6 +84,27 @@
     color: var(--color-text-muted);
   }
 
+  .flame {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    min-height: 2.75rem;
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-m);
+    color: var(--color-text-muted);
+    font-weight: 900;
+    text-decoration: none;
+  }
+
+  .flame.lit {
+    color: var(--color-flame-text);
+  }
+
+  .flame.lit :global(svg) {
+    color: var(--color-flame);
+  }
+
+  .flame:hover,
   .icon-link:hover {
     background: var(--color-surface-sunken);
     color: var(--color-text);

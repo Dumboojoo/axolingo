@@ -10,7 +10,11 @@
  */
 import { Dexie, type EntityTable, type Table } from 'dexie';
 import type { Course, CourseSource, CourseStats } from '#lib/course/types.ts';
+import type { DayRecord } from '#lib/game/streak.ts';
+import { sessionKind, sessionXp } from '#lib/game/xp.ts';
 import type { NodeProgress } from '#lib/lesson/path.ts';
+import { localDay } from '#lib/stats/days.ts';
+import { SESSION_TIME_CAP_MS } from '#lib/stats/statistics.ts';
 import type { MemoryCard } from '#lib/srs/scheduler.ts';
 
 export interface InstalledCourse {
@@ -47,6 +51,9 @@ export interface LessonSessionRecord {
   mistakes: number;
   skipped: number;
   accuracy: number;
+  /** XP earned (Phase 5; older records have none). */
+  xp?: number;
+  bestCombo?: number;
 }
 
 /** The spaced-repetition state of one word or grammar topic of a course. */
@@ -75,6 +82,23 @@ export interface ScoreSnapshot {
   grammar: number;
 }
 
+export interface AchievementRecord {
+  /** See ACHIEVEMENTS in #lib/game/achievements.ts. */
+  id: string;
+  unlockedAt: number;
+  /** Shown to the learner (result screen or notification). */
+  seen: boolean;
+}
+
+/** Game state that isn't derived from the history. One record, id `me`. */
+export interface ProfileRecord {
+  id: 'me';
+  /** Streak freezes ready to use. */
+  freezes: number;
+  /** XP collected towards the next freeze. */
+  freezeXp: number;
+}
+
 export type AxolingoDatabase = Dexie & {
   courses: EntityTable<InstalledCourse, 'id'>;
   courseFiles: Table<CourseFile, [string, string]>;
@@ -83,6 +107,10 @@ export type AxolingoDatabase = Dexie & {
   sessions: EntityTable<LessonSessionRecord, 'id'>;
   items: Table<ItemState, [string, string]>;
   scores: Table<ScoreSnapshot, [string, string]>;
+  /** Activity per calendar day (streaks, daily goal). Not tied to courses, so deleting one keeps the streak. */
+  days: EntityTable<DayRecord, 'day'>;
+  achievements: EntityTable<AchievementRecord, 'id'>;
+  profile: EntityTable<ProfileRecord, 'id'>;
 };
 
 export function openDatabase(name = 'axolingo'): AxolingoDatabase {
@@ -101,6 +129,28 @@ export function openDatabase(name = 'axolingo'): AxolingoDatabase {
     items: '[courseId+itemId], courseId',
     scores: '[language+day], language'
   });
+  // Phase 5: streaks, XP and achievements. Days with sessions from before
+  // carry over, with the XP those sessions would have earned.
+  db.version(4)
+    .stores({
+      days: 'day',
+      achievements: 'id',
+      profile: 'id'
+    })
+    .upgrade(async (transaction) => {
+      const days = new Map<string, DayRecord>();
+      await transaction
+        .table<LessonSessionRecord>('sessions')
+        .each((session) => {
+          const day = localDay(new Date(session.finishedAt));
+          const record = days.get(day) ?? { day, xp: 0, sessions: 0, studyMs: 0 };
+          record.xp += sessionXp(sessionKind(session.nodeId), { ...session, bestCombo: 0, combos: 0 }).total;
+          record.sessions++;
+          record.studyMs += Math.min(Math.max(0, session.finishedAt - session.startedAt), SESSION_TIME_CAP_MS);
+          days.set(day, record);
+        });
+      await transaction.table<DayRecord>('days').bulkPut([...days.values()]);
+    });
   return db;
 }
 

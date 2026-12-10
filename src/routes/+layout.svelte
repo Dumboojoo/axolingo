@@ -4,10 +4,15 @@
   import '../styles/base.css';
   import type { Snippet } from 'svelte';
   import { page } from '$app/state';
+  import { onMount } from 'svelte';
+  import AchievementToast from '#lib/components/AchievementToast.svelte';
   import AppHeader from '#lib/components/AppHeader.svelte';
+  import { watchGame } from '#lib/game/live.svelte.ts';
   import { getDirection, getLanguage } from '#lib/i18n/index.ts';
 
   let { children }: { children: Snippet } = $props();
+
+  onMount(watchGame);
 
   // Lessons use the whole screen, without the app header.
   const focus = $derived(page.route.id === '/lesson');
@@ -28,6 +33,8 @@
   <main class="content">
     {@render children()}
   </main>
+
+  <AchievementToast />
 {/if}
 
 <style>

@@ -30,7 +30,7 @@ function finished(courseId: string, accuracy: number, grades: Record<string, 'ag
     nodeId,
     startedAt: 1000,
     finishedAt: 2000,
-    stats: { exercises: 3, firstTry: Math.round(accuracy * 3), mistakes: 0, skipped: 0, accuracy },
+    stats: { exercises: 3, firstTry: Math.round(accuracy * 3), mistakes: 0, skipped: 0, accuracy, bestCombo: 0, combos: 0 },
     grades: new Map(Object.entries(grades))
   };
 }

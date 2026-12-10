@@ -7,10 +7,13 @@
   import InfinityBadge from '#lib/components/InfinityBadge.svelte';
   import Logo from '#lib/components/Logo.svelte';
   import Mascot from '#lib/components/Mascot.svelte';
+  import TodayCard from '#lib/components/TodayCard.svelte';
+  import { gameState } from '#lib/game/live.svelte.ts';
   import { listCourses } from '#lib/db/courses.ts';
   import { getItemStates } from '#lib/db/learning.ts';
   import { t, type MessageKey } from '#lib/i18n/index.ts';
   import { BUNDLED_COURSES } from '#lib/import/bundled.ts';
+  import { getDailyGoal } from '#lib/stores/preferences.svelte.ts';
   import { dueStates } from '#lib/srs/review.ts';
   import { addCourseHref } from '#lib/routes.ts';
 
@@ -55,6 +58,7 @@
 
 {#if $courses}
   {#if $courses.length > 0}
+    {#if gameState()}<TodayCard game={gameState()!} goal={getDailyGoal()} />{/if}
     <section class="courses" aria-labelledby="courses-title">
       <h2 id="courses-title">{t('home.courses.title')}</h2>
       <ul>

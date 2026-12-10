@@ -17,3 +17,10 @@ export function daysBetween(a: string, b: string): number {
   // Rounding absorbs the hour gained or lost when daylight saving time changes.
   return Math.round((dayToDate(b).getTime() - dayToDate(a).getTime()) / 86_400_000);
 }
+
+/** The day `count` calendar days after `day` (before, if negative). */
+export function addDays(day: string, count: number): string {
+  const date = dayToDate(day);
+  date.setDate(date.getDate() + count);
+  return localDay(date);
+}

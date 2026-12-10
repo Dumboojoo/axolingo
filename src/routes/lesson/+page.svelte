@@ -12,9 +12,10 @@
   import { onMount } from 'svelte';
   import Button from '#lib/components/Button.svelte';
   import Card from '#lib/components/Card.svelte';
+  import Confetti from '#lib/components/Confetti.svelte';
   import Icon from '#lib/components/Icon.svelte';
   import LessonFeedback from '#lib/components/LessonFeedback.svelte';
-  import LessonResult from '#lib/components/LessonResult.svelte';
+  import LessonResult, { type GameOutcome } from '#lib/components/LessonResult.svelte';
   import Modal from '#lib/components/Modal.svelte';
   import RichText from '#lib/components/RichText.svelte';
   import ChoiceExercise from '#lib/components/exercises/ChoiceExercise.svelte';
@@ -28,11 +29,15 @@
   import { getCourse, listCourses } from '#lib/db/courses.ts';
   import { getItemStates } from '#lib/db/learning.ts';
   import { recordSession } from '#lib/db/progress.ts';
+  import { playSound } from '#lib/game/sound.ts';
+  import { loadGameState, unlockAchievements } from '#lib/game/state.ts';
+  import { sessionXp, XP_RULES } from '#lib/game/xp.ts';
   import { t } from '#lib/i18n/index.ts';
   import { specialCharacters } from '#lib/lesson/characters.ts';
   import { CHECKPOINT, REVIEW } from '#lib/lesson/path.ts';
   import { LessonSession, checkpointExercises, type SessionStats } from '#lib/lesson/session.svelte.ts';
   import { stopSpeaking } from '#lib/lesson/speech.ts';
+  import { getDailyGoal } from '#lib/stores/preferences.svelte.ts';
   import { dueStates, reviewExercises } from '#lib/srs/review.ts';
   import { updateScore } from '#lib/stats/overview.ts';
   import { courseHref } from '#lib/routes.ts';
@@ -69,6 +74,7 @@
   let handle = $state<ExerciseHandle>();
   let praise = $state(1);
   let saveFailed = $state(false);
+  let outcome = $state.raw<GameOutcome>();
   let quitOpen = $state(false);
   let tip = $state.raw<GrammarItem>();
 
@@ -140,6 +146,7 @@
     result = undefined;
     saveFailed = false;
     moreDue = 0;
+    outcome = undefined;
   }
 
   function check() {
@@ -147,6 +154,8 @@
     result = handle.check();
     session.answer(result);
     praise = 1 + Math.floor(Math.random() * 4);
+    const right = result.verdict !== 'wrong';
+    playSound(!right ? 'wrong' : session.combo > 0 && session.combo % XP_RULES.comboLength === 0 ? 'combo' : 'correct');
   }
 
   function advance() {
@@ -176,7 +185,11 @@
   async function finish() {
     if (!session || !lesson) return;
     finishedAt = Date.now();
+    const goal = getDailyGoal();
+    const xp = sessionXp(kind, session.stats);
+    let before;
     try {
+      before = await loadGameState();
       await recordSession({
         courseId,
         unitId: lesson.unitId,
@@ -184,12 +197,32 @@
         startedAt,
         finishedAt,
         stats: session.stats,
-        grades: session.grades
+        grades: session.grades,
+        xp: xp.total
       });
     } catch (error) {
       console.error(error);
       saveFailed = true;
+      playSound('complete');
       return;
+    }
+    try {
+      const after = await loadGameState();
+      const achievements = await unlockAchievements(goal, { seen: true });
+      outcome = {
+        xp,
+        xpToday: after.xpToday,
+        goal,
+        goalReached: before.xpToday < goal && after.xpToday >= goal,
+        // The first session of the day lights (or keeps) the flame.
+        streak: before.streak.activeToday ? undefined : after.streak.current,
+        achievements
+      };
+      playSound(outcome.goalReached || achievements.length > 0 ? 'celebrate' : 'complete');
+    } catch (error) {
+      // The session is saved; only the game summary is missing.
+      console.error(error);
+      playSound('complete');
     }
     try {
       await updateScore(lesson.course.target_language, await listCourses());
@@ -254,6 +287,7 @@
         {kind}
         practised={session.grades.size}
         {saveFailed}
+        {outcome}
         oncontinue={leave}
         onagain={!isReview ? start : moreDue > 0 ? start : undefined}
         againLabel={isReview ? t('result.more', { count: moreDue }) : undefined}
@@ -302,6 +336,7 @@
         {result}
         {ready}
         {praise}
+        combo={session.combo}
         canSkip={item.exercise.type === 'listen'}
         tipTitle={tipFor?.title}
         isMatchPairs={item.exercise.type === 'match_pairs'}
@@ -313,6 +348,8 @@
     {/if}
   </div>
 {/if}
+
+{#if outcome?.goalReached || outcome?.achievements.length}<Confetti />{/if}
 
 <Modal open={quitOpen} title={t('lesson.quit.title')} onclose={() => (quitOpen = false)}>
   <p>{t('lesson.quit.text')}</p>

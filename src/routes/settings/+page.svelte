@@ -4,6 +4,14 @@
   import LanguageFlag from '#lib/components/LanguageFlag.svelte';
   import PageTitle from '#lib/components/PageTitle.svelte';
   import { getLanguage, listLanguages, setLanguage, t } from '#lib/i18n/index.ts';
+  import { playSound } from '#lib/game/sound.ts';
+  import {
+    DAILY_GOALS,
+    getDailyGoal,
+    setDailyGoal,
+    setSoundEnabled,
+    soundEnabled
+  } from '#lib/stores/preferences.svelte.ts';
   import { THEME_MODES, getThemeMode, setThemeMode } from '#lib/stores/theme.svelte.ts';
 
   const languages = listLanguages();
@@ -66,6 +74,61 @@
         </label>
       {/each}
     </div>
+  </fieldset>
+</Card>
+
+<Card>
+  <fieldset>
+    <legend><h2>{t('settings.goal.title')}</h2></legend>
+    <p class="muted">{t('settings.goal.hint')}</p>
+    <div class="goals">
+      {#each DAILY_GOALS as goal (goal)}
+        <label class="option goal">
+          <input
+            type="radio"
+            name="goal"
+            value={goal}
+            checked={getDailyGoal() === goal}
+            onchange={() => setDailyGoal(goal)}
+          />
+          <span class="option-body">
+            <span class="option-title">{t(`settings.goal.${goal}`)}</span>
+            <span class="muted small">{t('game.xp', { count: goal })}</span>
+          </span>
+          <span class="tick"><Icon name="check" size={20} /></span>
+        </label>
+      {/each}
+    </div>
+  </fieldset>
+</Card>
+
+<Card>
+  <fieldset>
+    <legend><h2>{t('settings.sound.title')}</h2></legend>
+    <p class="muted">{t('settings.sound.hint')}</p>
+    <div class="segmented two">
+      {#each [true, false] as on (on)}
+        <label>
+          <input
+            type="radio"
+            name="sound"
+            value={on ? 'on' : 'off'}
+            checked={soundEnabled() === on}
+            onchange={() => {
+              setSoundEnabled(on);
+              if (on) playSound('correct');
+            }}
+          />
+          <span>{t(on ? 'settings.sound.on' : 'settings.sound.off')}</span>
+        </label>
+      {/each}
+    </div>
+    {#if soundEnabled()}
+      <button type="button" class="test" onclick={() => playSound('complete')}>
+        <Icon name="speaker" size={20} />
+        {t('settings.sound.test')}
+      </button>
+    {/if}
   </fieldset>
 </Card>
 
@@ -139,6 +202,16 @@
     outline-offset: 2px;
   }
 
+  .goals {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+  }
+
+  .goal {
+    padding: var(--space-3);
+  }
+
   .option-body {
     display: flex;
     flex-direction: column;
@@ -171,6 +244,30 @@
     gap: var(--space-2);
     padding: var(--space-1);
     border-radius: var(--radius-m);
+    background: var(--color-surface-sunken);
+  }
+
+  .segmented.two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .test {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    border: 2px solid var(--color-border-strong);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    color: var(--color-primary-text);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .test:hover {
     background: var(--color-surface-sunken);
   }
 

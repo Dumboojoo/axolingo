@@ -52,7 +52,7 @@ describe('LessonSession', () => {
     expect(play(session, ['correct', 'correct', 'correct'])).toEqual(['a', 'b', 'c']);
     expect(session.finished).toBe(true);
     expect(session.progress).toBe(1);
-    expect(session.stats).toEqual({ exercises: 3, firstTry: 3, mistakes: 0, skipped: 0, accuracy: 1 });
+    expect(session.stats).toEqual({ exercises: 3, firstTry: 3, mistakes: 0, skipped: 0, accuracy: 1, bestCombo: 3, combos: 0 });
   });
 
   it('repeats mistakes at the end until they are right', () => {
@@ -91,11 +91,27 @@ describe('LessonSession', () => {
   it('leaves skipped exercises out of the accuracy', () => {
     const session = new LessonSession(lesson);
     play(session, ['skip', 'correct', 'correct']);
-    expect(session.stats).toEqual({ exercises: 3, firstTry: 2, mistakes: 0, skipped: 1, accuracy: 1 });
+    expect(session.stats).toEqual({ exercises: 3, firstTry: 2, mistakes: 0, skipped: 1, accuracy: 1, bestCombo: 2, combos: 0 });
   });
 
   it('rejects empty lessons', () => {
     expect(() => new LessonSession([])).toThrow();
+  });
+});
+
+describe('combos', () => {
+  it('counts right answers in a row and every full combo of five', () => {
+    const session = new LessonSession(Array.from({ length: 12 }, (_, i) => exercise(String(i))));
+    const results = ['correct', 'correct', 'typo', 'correct', 'correct', 'correct', 'wrong', 'correct', 'correct', 'correct', 'correct', 'correct', 'correct'] as const;
+    const seen: number[] = [];
+    for (const verdict of results) {
+      session.answer({ verdict });
+      seen.push(session.combo);
+      session.next();
+    }
+    expect(seen).toEqual([1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 6]);
+    expect(session.stats.bestCombo).toBe(6);
+    expect(session.stats.combos).toBe(2);
   });
 });
 
