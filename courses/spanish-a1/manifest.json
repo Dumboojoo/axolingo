@@ -1,0 +1,13 @@
+{
+  "format_version": 1,
+  "id": "axolingo.spanish-a1",
+  "name": "Spanisch für Anfänger (A1)",
+  "description": "Die ersten Schritte auf Spanisch: begrüßen, Essen und Getränke bestellen und bis zehn zählen.",
+  "version": "1.0.0",
+  "author": "Axolingo contributors",
+  "license": "CC-BY-SA-4.0",
+  "source_language": "de",
+  "target_language": "es",
+  "level": "A1",
+  "units": ["01-greetings", "02-food-and-drink", "03-numbers"]
+}

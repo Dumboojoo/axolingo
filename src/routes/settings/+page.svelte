@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import Card from '#lib/components/Card.svelte';
   import Icon from '#lib/components/Icon.svelte';
+  import PageTitle from '#lib/components/PageTitle.svelte';
   import { getLanguage, listLanguages, setLanguage, t } from '#lib/i18n/index.ts';
   import { THEME_MODES, getThemeMode, setThemeMode } from '#lib/stores/theme.svelte.ts';
 
@@ -13,13 +13,7 @@
   <title>{t('settings.title')} · {t('app.name')}</title>
 </svelte:head>
 
-<div class="title-row">
-  <a class="back" href={resolve('/')}>
-    <Icon name="back" />
-    <span class="visually-hidden">{t('nav.back')}</span>
-  </a>
-  <h1>{t('settings.title')}</h1>
-</div>
+<PageTitle title={t('settings.title')} />
 
 <Card>
   <!-- Native radio buttons: arrow keys, screen readers and forms work out of the box. -->
@@ -80,26 +74,6 @@
 </Card>
 
 <style>
-  .title-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-  }
-
-  .back {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: var(--radius-m);
-    color: var(--color-text-muted);
-  }
-
-  .back:hover {
-    background: var(--color-surface-sunken);
-    color: var(--color-text);
-  }
-
   h2 {
     font-size: 1.25rem;
   }

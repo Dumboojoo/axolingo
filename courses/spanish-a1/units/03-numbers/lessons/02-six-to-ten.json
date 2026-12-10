@@ -1,0 +1,13 @@
+{
+  "id": "six-to-ten",
+  "title": "Sechs bis zehn",
+  "exercises": [
+    { "type": "match_pairs", "pairs": [["seis", "sechs"], ["siete", "sieben"], ["ocho", "acht"], ["nueve", "neun"]], "teaches": ["seis", "siete", "ocho", "nueve"] },
+    { "type": "choice", "prompt": "Was heißt „zehn“?", "options": ["diez", "dos", "doce"], "answer": "diez", "teaches": ["diez"] },
+    { "type": "translate", "prompt": "acht", "answers": ["ocho"], "teaches": ["ocho"] },
+    { "type": "listen", "answers": ["siete"], "teaches": ["siete"] },
+    { "type": "fill_blank", "sentence": "seis, siete, ___, nueve, diez", "answers": ["ocho"], "hint": "sechs, sieben, acht, neun, zehn", "teaches": ["ocho"] },
+    { "type": "choice", "prompt": "Was heißt „nueve“?", "options": ["neun", "sieben", "sechs"], "answer": "neun", "teaches": ["nueve"] },
+    { "type": "translate", "prompt": "sechs", "answers": ["seis"], "teaches": ["seis"] }
+  ]
+}

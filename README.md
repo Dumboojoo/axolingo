@@ -8,7 +8,7 @@ A free, open-source language learning app with a blue axolotl as its mascot.
 - **Courses are modular, like texture packs.** Anyone can create, share and install courses.
 - **Fully translatable.** Every text in the app comes from a language pack in [`lang/`](lang/).
 
-> **Status:** early development (Phase 1 of 7: project foundation). Courses and lessons come next.
+> **Status:** early development (Phase 2 of 7: course format and secure import). Playing lessons comes next.
 
 ## Getting started
 
@@ -42,13 +42,16 @@ npm run dev      # start the dev server at http://localhost:5173
 | `npm test` | Run the unit tests once (`npm run test:watch` keeps them running) |
 | `npm run build` | Build the static site into `build/` |
 | `npm run preview` | Serve the built site locally |
+| `npm run course:pack -- <folder>` | Check a course folder and pack it into an `.axo` file |
+| `npm run schema:build` | Regenerate the JSON Schemas in `schema/` after changing `src/lib/course/schema.ts` |
 
 ## Tech stack
 
 - [Svelte 5](https://svelte.dev/) + [SvelteKit 3](https://svelte.dev/docs/kit) as a static single-page app ([`adapter-static`](https://svelte.dev/docs/kit/adapter-static))
 - [TypeScript](https://www.typescriptlang.org/), [Vite](https://vite.dev/), [Vitest](https://vitest.dev/)
 - [Nunito](https://fonts.google.com/specimen/Nunito) font, bundled with the app (no requests to Google)
-- Planned: IndexedDB via Dexie (courses and progress), FSRS spaced repetition, Capacitor (Android/iOS) and Tauri (desktop)
+- [Dexie](https://dexie.org/) (IndexedDB) for courses, [zod](https://zod.dev/) for validation, [fflate](https://github.com/101arrowz/fflate) for unpacking courses
+- Planned: FSRS spaced repetition, Capacitor (Android/iOS) and Tauri (desktop)
 
 ## Project structure
 
@@ -56,19 +59,36 @@ npm run dev      # start the dev server at http://localhost:5173
 axolingo/
 ├── .github/workflows/   GitHub Actions: build and deploy to GitHub Pages
 ├── assets/              Source artwork (logo …), bundled by Vite
+├── courses/             Courses that ship with the app (Spanish A1 example)
+├── docs/                Course format and security documentation
 ├── lang/                Language packs for the app UI (en.json is the reference)
+├── schema/              JSON Schemas for course files (generated)
+├── scripts/             Node scripts (schema generator, course packer)
 ├── src/
 │   ├── app.html         HTML template
 │   ├── styles/          Design tokens (colours, spacing, radii) and base styles
 │   ├── lib/
-│   │   ├── components/  Reusable UI components (Button, Card, Icon …)
+│   │   ├── components/  Reusable UI components (Button, Card, CoursePreview …)
+│   │   ├── course/      Course format: schemas, types, limits
+│   │   ├── db/          IndexedDB storage (installed courses and their files)
 │   │   ├── i18n/        Translation system: t(), plurals, fallbacks, validation
+│   │   ├── import/      Secure course import (.axo, folders, URLs)
 │   │   └── stores/      App settings (theme, storage helpers)
 │   └── routes/          Pages (SvelteKit file-based routing)
 └── static/              Files served as-is (favicon …)
 ```
 
 Imports inside the app use [subpath imports](https://nodejs.org/api/packages.html#subpath-imports) defined in `package.json`, for example `import { t } from '#lib/i18n/index.ts'`.
+
+## Courses
+
+Courses are `.axo` files: ZIP archives with JSON, images and audio, in a documented format that anyone can write with a text editor.
+
+- **[Course format](docs/course-format.md)**: structure, all fields, exercise types, limits, packing and sharing
+- **[Security](docs/security.md)**: every check a course passes before it is installed
+- **[Example course](courses/spanish-a1)**: Spanish A1 for German speakers, 3 units
+
+In the app: **Add course** accepts an `.axo` file, an unpacked course folder (handy while writing a course), or an HTTPS address. A link like `…/courses/add?url=https://example.com/course.axo` opens the import for a course directly.
 
 ## Translations
 
@@ -110,4 +130,6 @@ $env:BASE_PATH = '/axolingo'; npm run build; npm run preview
 ## License
 
 - Code: [MIT](LICENSE)
-- Example courses (coming in Phase 2): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- Example courses in [`courses/`](courses/): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+Found a security problem? Please see [SECURITY.md](SECURITY.md).

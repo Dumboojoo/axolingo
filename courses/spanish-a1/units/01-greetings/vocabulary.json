@@ -1,0 +1,17 @@
+[
+  { "id": "hola", "target": "hola", "source": "hallo" },
+  { "id": "buenos-dias", "target": "buenos días", "source": "guten Morgen" },
+  { "id": "buenas-tardes", "target": "buenas tardes", "source": "guten Nachmittag" },
+  { "id": "buenas-noches", "target": "buenas noches", "source": "gute Nacht" },
+  { "id": "que-tal", "target": "¿qué tal?", "source": "wie geht's?" },
+  { "id": "bien", "target": "bien", "source": "gut" },
+  { "id": "mal", "target": "mal", "source": "schlecht" },
+  { "id": "muy", "target": "muy", "source": "sehr" },
+  { "id": "y-tu", "target": "¿y tú?", "source": "und du?" },
+  { "id": "adios", "target": "adiós", "source": "tschüss" },
+  { "id": "hasta-luego", "target": "hasta luego", "source": "bis später" },
+  { "id": "gracias", "target": "gracias", "source": "danke" },
+  { "id": "por-favor", "target": "por favor", "source": "bitte" },
+  { "id": "si", "target": "sí", "source": "ja" },
+  { "id": "no", "target": "no", "source": "nein" }
+]

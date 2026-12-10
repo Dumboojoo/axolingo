@@ -1,0 +1,7 @@
+{
+  "id": "food-and-drink",
+  "title": "Essen und Trinken",
+  "description": "Getränke und Lebensmittel, Artikel und im Restaurant bestellen",
+  "level": "A1",
+  "lessons": ["01-drinks", "02-food", "03-at-the-restaurant"]
+}

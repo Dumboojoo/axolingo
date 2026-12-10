@@ -1,9 +1,18 @@
 <script lang="ts">
+  import { liveQuery } from 'dexie';
   import Button from '#lib/components/Button.svelte';
   import Card from '#lib/components/Card.svelte';
+  import CourseCard from '#lib/components/CourseCard.svelte';
+  import Icon from '#lib/components/Icon.svelte';
   import InfinityBadge from '#lib/components/InfinityBadge.svelte';
   import Logo from '#lib/components/Logo.svelte';
+  import { listCourses } from '#lib/db/courses.ts';
   import { t, type MessageKey } from '#lib/i18n/index.ts';
+  import { BUNDLED_COURSES } from '#lib/import/bundled.ts';
+  import { addCourseHref } from '#lib/routes.ts';
+
+  /** Updates by itself whenever a course is installed or deleted (also in other tabs). */
+  const courses = liveQuery(() => listCourses());
 
   const features: { title: MessageKey; text: MessageKey; accent: string }[] = [
     {
@@ -32,11 +41,36 @@
   <InfinityBadge />
 </section>
 
-<Card>
-  <h2>{t('home.empty.title')}</h2>
-  <p class="muted">{t('home.empty.text')}</p>
-  <Button wide disabled>{t('home.empty.action')} · {t('home.empty.soon')}</Button>
-</Card>
+{#if $courses}
+  {#if $courses.length > 0}
+    <section class="courses" aria-labelledby="courses-title">
+      <h2 id="courses-title">{t('home.courses.title')}</h2>
+      <ul>
+        {#each $courses as installed (installed.id)}
+          <li><CourseCard {installed} /></li>
+        {/each}
+      </ul>
+      <Button variant="secondary" wide href={addCourseHref()}>
+        <Icon name="plus" size={20} />
+        {t('home.add_course')}
+      </Button>
+    </section>
+  {:else}
+    <Card>
+      <h2>{t('home.empty.title')}</h2>
+      <p class="muted">{t('home.empty.text')}</p>
+      <Button wide href={addCourseHref()}>
+        <Icon name="plus" size={20} />
+        {t('home.add_course')}
+      </Button>
+      {#if BUNDLED_COURSES.includes('spanish-a1')}
+        <Button variant="secondary" wide href={addCourseHref({ example: 'spanish-a1' })}>
+          {t('home.empty.example')}
+        </Button>
+      {/if}
+    </Card>
+  {/if}
+{/if}
 
 <ul class="features">
   {#each features as feature (feature.title)}
@@ -70,6 +104,25 @@
 
   .muted {
     color: var(--color-text-muted);
+  }
+
+  .courses {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .courses h2 {
+    font-size: 1.375rem;
+  }
+
+  .courses ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   /* A few loose "pixels", like the ones on the axolotl in the logo. */

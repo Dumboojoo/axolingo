@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "maxItems": 5000,
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$",
+        "description": "Lower-case letters, digits, \"-\" and \"_\", e.g. \"buenos-dias\"."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "explanation": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 10000,
+        "description": "Plain text. **bold**, *italic* and line breaks are supported."
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "explanation"
+    ]
+  },
+  "title": "Axolingo grammar topics (units/<unit>/grammar.json)"
+}

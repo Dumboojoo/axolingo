@@ -1,0 +1,12 @@
+[
+  {
+    "id": "punctuation",
+    "title": "¿…? und ¡…!",
+    "explanation": "Im Spanischen beginnen Fragen mit **¿** und Ausrufe mit **¡**. Am Ende stehen wie im Deutschen **?** und **!**.\n\n*¿Qué tal?* – Wie geht's?\n*¡Hola!* – Hallo!"
+  },
+  {
+    "id": "greetings-time",
+    "title": "Grüße zur Tageszeit",
+    "explanation": "**buenos días** sagt man morgens bis zum Mittagessen, **buenas tardes** am Nachmittag und frühen Abend und **buenas noches** am späten Abend und in der Nacht, auch zum Abschied."
+  }
+]

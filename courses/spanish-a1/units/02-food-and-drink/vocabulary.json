@@ -1,0 +1,16 @@
+[
+  { "id": "el-agua", "target": "el agua", "source": "das Wasser" },
+  { "id": "el-cafe", "target": "el café", "source": "der Kaffee" },
+  { "id": "el-te", "target": "el té", "source": "der Tee" },
+  { "id": "la-leche", "target": "la leche", "source": "die Milch" },
+  { "id": "el-zumo", "target": "el zumo", "source": "der Saft" },
+  { "id": "el-pan", "target": "el pan", "source": "das Brot" },
+  { "id": "el-queso", "target": "el queso", "source": "der Käse" },
+  { "id": "la-manzana", "target": "la manzana", "source": "der Apfel" },
+  { "id": "la-naranja", "target": "la naranja", "source": "die Orange" },
+  { "id": "la-cuenta", "target": "la cuenta", "source": "die Rechnung" },
+  { "id": "un-una", "target": "un / una", "source": "ein / eine" },
+  { "id": "bebo", "target": "bebo", "source": "ich trinke" },
+  { "id": "como", "target": "como", "source": "ich esse" },
+  { "id": "quiero", "target": "quiero", "source": "ich möchte" }
+]

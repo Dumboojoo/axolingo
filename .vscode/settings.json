@@ -1,0 +1,9 @@
+{
+  "json.schemas": [
+    { "fileMatch": ["courses/*/manifest.json"], "url": "./schema/manifest.schema.json" },
+    { "fileMatch": ["courses/*/units/*/unit.json"], "url": "./schema/unit.schema.json" },
+    { "fileMatch": ["courses/*/units/*/vocabulary.json"], "url": "./schema/vocabulary.schema.json" },
+    { "fileMatch": ["courses/*/units/*/grammar.json"], "url": "./schema/grammar.schema.json" },
+    { "fileMatch": ["courses/*/units/*/lessons/*.json"], "url": "./schema/lesson.schema.json" }
+  ]
+}

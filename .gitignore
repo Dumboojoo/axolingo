@@ -13,9 +13,13 @@ node_modules/
 # Editors and operating systems
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
 .idea/
 .DS_Store
 Thumbs.db
+
+# Packed courses (npm run course:pack)
+*.axo
 
 # Vite
 vite.config.*.timestamp-*

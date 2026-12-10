@@ -1,0 +1,76 @@
+// fake-indexeddb provides IndexedDB in Node. It must be loaded before Dexie.
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { importCourseArchive, type ImportPreview } from '#lib/import/index.ts';
+import { validCourse, zip } from '#lib/import/test-helpers.ts';
+import { deleteCourse, getCourse, getCourseFile, installCourse, listCourses } from './courses.ts';
+import { openDatabase, type AxolingoDatabase } from './database.ts';
+
+let db: AxolingoDatabase;
+let testRun = 0;
+
+beforeEach(() => {
+  db = openDatabase(`axolingo-test-${++testRun}`);
+});
+
+async function preview(changes: { id?: string; version?: string; name?: string } = {}): Promise<ImportPreview> {
+  const tree = validCourse();
+  tree['manifest.json'] = { ...(tree['manifest.json'] as object), ...changes };
+  const result = await importCourseArchive(zip(tree), { type: 'file', name: 'test.axo' });
+  if (!result.ok) throw new Error(JSON.stringify(result.issues));
+  return result.preview;
+}
+
+describe('course storage', () => {
+  it('installs a course with its media files', async () => {
+    await installCourse(await preview(), db);
+
+    const installed = await getCourse('test.course', db);
+    expect(installed?.course.name).toBe('Test course');
+    expect(installed?.stats.lessons).toBe(1);
+
+    const audio = await getCourseFile('test.course', 'audio/hola.mp3', db);
+    expect(audio?.type).toBe('audio/mpeg');
+    expect(audio?.size).toBeGreaterThan(0);
+  });
+
+  it('keeps several courses side by side, sorted by name', async () => {
+    await installCourse(await preview({ id: 'b.course', name: 'Zulu' }), db);
+    await installCourse(await preview({ id: 'a.course', name: 'Alpha' }), db);
+    expect((await listCourses(db)).map((c) => c.course.name)).toEqual(['Alpha', 'Zulu']);
+  });
+
+  it('replaces a course on update and keeps the install date', async () => {
+    const first = await installCourse(await preview({ version: '1.0.0' }), db);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const second = await installCourse(await preview({ version: '1.1.0' }), db);
+
+    expect(second.installedAt).toBe(first.installedAt);
+    expect(second.updatedAt).toBeGreaterThan(first.updatedAt);
+    expect((await getCourse('test.course', db))?.course.version).toBe('1.1.0');
+    expect(await db.courses.count()).toBe(1);
+  });
+
+  it('deletes a course and all of its files, without touching other courses', async () => {
+    await installCourse(await preview({ id: 'keep.me' }), db);
+    await installCourse(await preview({ id: 'delete.me' }), db);
+    await deleteCourse('delete.me', db);
+
+    expect(await getCourse('delete.me', db)).toBeUndefined();
+    expect(await db.courseFiles.where('courseId').equals('delete.me').count()).toBe(0);
+    expect(await getCourseFile('keep.me', 'audio/hola.mp3', db)).toBeDefined();
+  });
+
+  it('never leaves a half-installed course behind', async () => {
+    await installCourse(await preview({ version: '1.0.0' }), db);
+
+    // Two media entries with the same path make the database write fail halfway.
+    const broken = await preview({ version: '2.0.0' });
+    const audio = broken.media.get('audio/hola.mp3')!;
+    broken.media.set('duplicate', audio);
+
+    await expect(installCourse(broken, db)).rejects.toThrow();
+    expect((await getCourse('test.course', db))?.course.version).toBe('1.0.0');
+    expect(await db.courseFiles.where('courseId').equals('test.course').count()).toBe(2);
+  });
+});

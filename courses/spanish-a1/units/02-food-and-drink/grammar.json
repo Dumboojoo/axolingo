@@ -1,0 +1,17 @@
+[
+  {
+    "id": "articles",
+    "title": "Die Artikel el und la",
+    "explanation": "Spanische Nomen sind **männlich** oder **weiblich**. Männliche haben den Artikel **el**, weibliche **la**.\n\n*el pan* – das Brot\n*la leche* – die Milch\n\nWörter auf **-o** sind meistens männlich, Wörter auf **-a** meistens weiblich. Ausnahme: *el agua* ist weiblich, bekommt aber *el*, weil es mit einem betonten a beginnt."
+  },
+  {
+    "id": "indefinite-articles",
+    "title": "un und una",
+    "explanation": "**un** heißt „ein“ und steht vor männlichen Wörtern, **una** heißt „eine“ und steht vor weiblichen.\n\n*un café* – ein Kaffee\n*una manzana* – ein Apfel"
+  },
+  {
+    "id": "first-person",
+    "title": "Die Ich-Form auf -o",
+    "explanation": "In der Ich-Form enden viele Verben auf **-o**:\n\n*beber* → **bebo** (ich trinke)\n*comer* → **como** (ich esse)\n*querer* → **quiero** (ich möchte)\n\nDas Wort für „ich“ (*yo*) lässt man meistens weg, denn die Endung zeigt schon, wer gemeint ist."
+  }
+]

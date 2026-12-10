@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "maxItems": 5000,
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$",
+        "description": "Lower-case letters, digits, \"-\" and \"_\", e.g. \"buenos-dias\"."
+      },
+      "target": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "The word in the language being learned."
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "The word in the learner's language."
+      },
+      "audio": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^audio(\\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*\\/[A-Za-z0-9_-][A-Za-z0-9._-]*\\.(mp3|ogg)$",
+        "description": "Path of an .mp3 or .ogg file inside the course, e.g. \"audio/hola.mp3\"."
+      },
+      "image": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^(images(\\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*\\/)?[A-Za-z0-9_-][A-Za-z0-9._-]*\\.(png|jpe?g|webp)$",
+        "description": "Path of a .png, .jpg or .webp file inside the course."
+      }
+    },
+    "required": [
+      "id",
+      "target",
+      "source"
+    ]
+  },
+  "title": "Axolingo vocabulary (units/<unit>/vocabulary.json)"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "how-are-you",
+  "title": "Wie geht's?",
+  "exercises": [
+    { "type": "choice", "prompt": "Was heißt „¿qué tal?“?", "options": ["Wie geht's?", "Wie heißt du?", "Tschüss!"], "answer": "Wie geht's?", "teaches": ["que-tal", "punctuation"] },
+    { "type": "match_pairs", "pairs": [["bien", "gut"], ["mal", "schlecht"], ["muy", "sehr"], ["¿y tú?", "und du?"]], "teaches": ["bien", "mal", "muy", "y-tu"] },
+    { "type": "word_bank", "prompt": "Sehr gut, danke.", "tiles": ["Muy", "bien,", "gracias.", "mal", "por"], "answer": "Muy bien, gracias.", "teaches": ["muy", "bien", "gracias"] },
+    { "type": "fill_blank", "sentence": "Muy ___, gracias.", "answers": ["bien"], "hint": "Sehr gut, danke.", "teaches": ["bien"] },
+    { "type": "translate", "prompt": "Wie geht's?", "answers": ["¿Qué tal?"], "teaches": ["que-tal", "punctuation"] },
+    { "type": "translate", "prompt": "Gut, und du?", "answers": ["Bien, ¿y tú?"], "teaches": ["bien", "y-tu"] },
+    { "type": "listen", "answers": ["¿Qué tal?"], "teaches": ["que-tal"] },
+    { "type": "choice", "prompt": "Was heißt „mal“?", "options": ["schlecht", "gut", "sehr"], "answer": "schlecht", "teaches": ["mal"] }
+  ]
+}

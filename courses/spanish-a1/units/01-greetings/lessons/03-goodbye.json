@@ -1,0 +1,14 @@
+{
+  "id": "goodbye",
+  "title": "Tschüss sagen",
+  "exercises": [
+    { "type": "choice", "prompt": "Was heißt „tschüss“?", "options": ["adiós", "hola", "sí"], "answer": "adiós", "teaches": ["adios"] },
+    { "type": "match_pairs", "pairs": [["adiós", "tschüss"], ["hasta luego", "bis später"], ["gracias", "danke"], ["por favor", "bitte"]], "teaches": ["adios", "hasta-luego", "gracias", "por-favor"] },
+    { "type": "choice", "prompt": "Was heißt „sí“?", "options": ["ja", "nein", "bitte"], "answer": "ja", "teaches": ["si"] },
+    { "type": "word_bank", "prompt": "Bis später!", "tiles": ["Hasta", "luego", "adiós", "noches"], "answer": "Hasta luego", "teaches": ["hasta-luego"] },
+    { "type": "translate", "prompt": "Danke, tschüss!", "answers": ["Gracias, adiós."], "teaches": ["gracias", "adios"] },
+    { "type": "fill_blank", "sentence": "Hasta ___.", "answers": ["luego"], "hint": "Bis später.", "teaches": ["hasta-luego"] },
+    { "type": "listen", "answers": ["adiós"], "teaches": ["adios"] },
+    { "type": "translate", "prompt": "Ja, bitte.", "answers": ["Sí, por favor."], "teaches": ["si", "por-favor"] }
+  ]
+}

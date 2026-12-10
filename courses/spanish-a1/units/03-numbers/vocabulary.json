@@ -1,0 +1,14 @@
+[
+  { "id": "cero", "target": "cero", "source": "null" },
+  { "id": "uno", "target": "uno", "source": "eins" },
+  { "id": "dos", "target": "dos", "source": "zwei" },
+  { "id": "tres", "target": "tres", "source": "drei" },
+  { "id": "cuatro", "target": "cuatro", "source": "vier" },
+  { "id": "cinco", "target": "cinco", "source": "fünf" },
+  { "id": "seis", "target": "seis", "source": "sechs" },
+  { "id": "siete", "target": "siete", "source": "sieben" },
+  { "id": "ocho", "target": "ocho", "source": "acht" },
+  { "id": "nueve", "target": "nueve", "source": "neun" },
+  { "id": "diez", "target": "diez", "source": "zehn" },
+  { "id": "cuantos", "target": "¿cuántos?", "source": "wie viele?" }
+]

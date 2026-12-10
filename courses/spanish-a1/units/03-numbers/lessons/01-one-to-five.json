@@ -1,0 +1,13 @@
+{
+  "id": "one-to-five",
+  "title": "Eins bis fünf",
+  "exercises": [
+    { "type": "choice", "prompt": "Was heißt „zwei“?", "options": ["dos", "tres", "diez"], "answer": "dos", "teaches": ["dos"] },
+    { "type": "match_pairs", "pairs": [["uno", "eins"], ["dos", "zwei"], ["tres", "drei"], ["cuatro", "vier"]], "teaches": ["uno", "dos", "tres", "cuatro"] },
+    { "type": "choice", "prompt": "Was heißt „cinco“?", "options": ["fünf", "vier", "sechs"], "answer": "fünf", "teaches": ["cinco"] },
+    { "type": "translate", "prompt": "drei", "answers": ["tres"], "teaches": ["tres"] },
+    { "type": "listen", "answers": ["cuatro"], "teaches": ["cuatro"] },
+    { "type": "fill_blank", "sentence": "uno, dos, ___, cuatro", "answers": ["tres"], "hint": "eins, zwei, drei, vier", "teaches": ["tres", "uno-un-una"] },
+    { "type": "choice", "prompt": "Was heißt „null“?", "options": ["cero", "cinco", "uno"], "answer": "cero", "teaches": ["cero"] }
+  ]
+}

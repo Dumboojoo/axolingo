@@ -1,0 +1,13 @@
+{
+  "id": "how-many",
+  "title": "Wie viele?",
+  "exercises": [
+    { "type": "choice", "prompt": "Was heißt „¿cuántos?“?", "options": ["Wie viele?", "Wie geht's?", "Was?"], "answer": "Wie viele?", "teaches": ["cuantos"] },
+    { "type": "translate", "prompt": "zwei Kaffees", "answers": ["dos cafés"], "teaches": ["dos", "el-cafe", "plural"] },
+    { "type": "word_bank", "prompt": "drei Äpfel", "tiles": ["tres", "manzanas", "manzana", "dos"], "answer": "tres manzanas", "teaches": ["tres", "la-manzana", "plural"] },
+    { "type": "fill_blank", "sentence": "Quiero ___ café, por favor.", "answers": ["un"], "hint": "Ich möchte einen Kaffee, bitte.", "teaches": ["uno-un-una", "quiero"] },
+    { "type": "choice", "prompt": "Was heißt „cinco naranjas“?", "options": ["fünf Orangen", "vier Orangen", "fünf Äpfel"], "answer": "fünf Orangen", "teaches": ["cinco", "la-naranja", "plural"] },
+    { "type": "listen", "answers": ["diez"], "teaches": ["diez"] },
+    { "type": "translate", "prompt": "Ich möchte zwei Tees.", "answers": ["Quiero dos tés."], "teaches": ["quiero", "dos", "el-te", "plural"] }
+  ]
+}

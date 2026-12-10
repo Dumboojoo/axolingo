@@ -4,6 +4,8 @@ export {
   getDirection,
   setLanguage,
   listLanguages,
+  languageName,
+  formatBytes,
   REFERENCE_LANGUAGE,
   type LanguageInfo,
   type MessageKey

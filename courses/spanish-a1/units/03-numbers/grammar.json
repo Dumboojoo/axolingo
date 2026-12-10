@@ -1,0 +1,12 @@
+[
+  {
+    "id": "uno-un-una",
+    "title": "uno, un und una",
+    "explanation": "Beim Zählen sagt man **uno**. Vor einem männlichen Nomen wird daraus **un**, vor einem weiblichen **una**.\n\n*uno, dos, tres* – eins, zwei, drei\n*un café* – ein Kaffee\n*una manzana* – ein Apfel"
+  },
+  {
+    "id": "plural",
+    "title": "Die Mehrzahl mit -s",
+    "explanation": "Endet ein Wort auf einen Vokal, hängt man in der Mehrzahl ein **-s** an.\n\n*un café* → *dos cafés*\n*una manzana* → *tres manzanas*"
+  }
+]

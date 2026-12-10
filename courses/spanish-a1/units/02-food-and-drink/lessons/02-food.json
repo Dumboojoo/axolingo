@@ -1,0 +1,14 @@
+{
+  "id": "food",
+  "title": "Essen",
+  "exercises": [
+    { "type": "choice", "prompt": "Was heißt „das Brot“?", "options": ["el pan", "el queso", "la manzana"], "answer": "el pan", "teaches": ["el-pan"] },
+    { "type": "match_pairs", "pairs": [["el pan", "das Brot"], ["el queso", "der Käse"], ["la manzana", "der Apfel"], ["la naranja", "die Orange"]], "teaches": ["el-pan", "el-queso", "la-manzana", "la-naranja"] },
+    { "type": "choice", "prompt": "Welcher Artikel gehört zu „leche“?", "options": ["la", "el"], "answer": "la", "teaches": ["articles", "la-leche"] },
+    { "type": "fill_blank", "sentence": "Como ___ manzana.", "answers": ["una"], "hint": "Ich esse einen Apfel.", "teaches": ["un-una", "indefinite-articles", "como"] },
+    { "type": "translate", "prompt": "Ich esse Brot.", "answers": ["Como pan.", "Yo como pan."], "teaches": ["como", "el-pan"] },
+    { "type": "word_bank", "prompt": "Ich esse eine Orange.", "tiles": ["Como", "una", "naranja", "un", "bebo"], "answer": "Como una naranja", "teaches": ["como", "la-naranja", "indefinite-articles"] },
+    { "type": "listen", "answers": ["el queso"], "teaches": ["el-queso"] },
+    { "type": "choice", "prompt": "Welcher Artikel gehört zu „queso“?", "options": ["el", "la"], "answer": "el", "teaches": ["articles", "el-queso"] }
+  ]
+}

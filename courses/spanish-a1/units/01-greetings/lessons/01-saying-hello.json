@@ -1,0 +1,14 @@
+{
+  "id": "saying-hello",
+  "title": "Hallo sagen",
+  "exercises": [
+    { "type": "choice", "prompt": "Was heißt „hallo“?", "options": ["hola", "adiós", "gracias"], "answer": "hola", "teaches": ["hola"] },
+    { "type": "choice", "prompt": "Was heißt „guten Morgen“?", "options": ["buenas noches", "buenos días", "buenas tardes"], "answer": "buenos días", "teaches": ["buenos-dias", "greetings-time"] },
+    { "type": "match_pairs", "pairs": [["hola", "hallo"], ["buenos días", "guten Morgen"], ["buenas tardes", "guten Nachmittag"], ["buenas noches", "gute Nacht"]], "teaches": ["hola", "buenos-dias", "buenas-tardes", "buenas-noches"] },
+    { "type": "word_bank", "prompt": "Guten Morgen!", "tiles": ["Buenos", "días", "noches", "tardes"], "answer": "Buenos días", "teaches": ["buenos-dias"] },
+    { "type": "translate", "prompt": "Hallo!", "answers": ["¡Hola!"], "teaches": ["hola", "punctuation"] },
+    { "type": "listen", "answers": ["hola"], "teaches": ["hola"] },
+    { "type": "choice", "prompt": "Was heißt „buenas noches“?", "options": ["gute Nacht", "guten Morgen", "danke"], "answer": "gute Nacht", "teaches": ["buenas-noches"] },
+    { "type": "translate", "prompt": "Guten Nachmittag!", "answers": ["¡Buenas tardes!"], "teaches": ["buenas-tardes", "greetings-time"] }
+  ]
+}

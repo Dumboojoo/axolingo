@@ -1,0 +1,14 @@
+{
+  "id": "drinks",
+  "title": "Getränke",
+  "exercises": [
+    { "type": "choice", "prompt": "Was heißt „das Wasser“?", "options": ["el agua", "la leche", "el café"], "answer": "el agua", "teaches": ["el-agua"] },
+    { "type": "match_pairs", "pairs": [["el café", "der Kaffee"], ["el té", "der Tee"], ["la leche", "die Milch"], ["el zumo", "der Saft"]], "teaches": ["el-cafe", "el-te", "la-leche", "el-zumo"] },
+    { "type": "translate", "prompt": "Ich trinke Wasser.", "answers": ["Bebo agua.", "Yo bebo agua."], "teaches": ["bebo", "el-agua", "first-person"] },
+    { "type": "word_bank", "prompt": "Ich trinke Kaffee.", "tiles": ["Bebo", "café", "como", "leche"], "answer": "Bebo café", "teaches": ["bebo", "el-cafe"] },
+    { "type": "fill_blank", "sentence": "___ té.", "answers": ["Bebo"], "hint": "Ich trinke Tee.", "teaches": ["bebo", "first-person"] },
+    { "type": "listen", "answers": ["la leche"], "teaches": ["la-leche"] },
+    { "type": "choice", "prompt": "Was heißt „el zumo“?", "options": ["der Saft", "das Wasser", "der Tee"], "answer": "der Saft", "teaches": ["el-zumo"] },
+    { "type": "translate", "prompt": "Ich trinke Milch.", "answers": ["Bebo leche.", "Yo bebo leche."], "teaches": ["bebo", "la-leche"] }
+  ]
+}

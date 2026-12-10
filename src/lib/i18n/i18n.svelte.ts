@@ -91,6 +91,26 @@ export function setLanguage(code: string): void {
   writeSetting(SETTING, code);
 }
 
+/** Name of a language in the current UI language, e.g. `es` → "Spanisch" (from the browser). */
+export function languageName(code: string): string {
+  try {
+    return new Intl.DisplayNames([current.code], { type: 'language' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** File size in the current UI language, e.g. "1,4 MB" or "820 kB". */
+export function formatBytes(bytes: number): string {
+  const megabytes = bytes >= 1024 * 1024;
+  const value = megabytes ? bytes / (1024 * 1024) : Math.max(1, Math.round(bytes / 1024));
+  return new Intl.NumberFormat(current.code, {
+    style: 'unit',
+    unit: megabytes ? 'megabyte' : 'kilobyte',
+    maximumFractionDigits: 1
+  }).format(value);
+}
+
 export interface LanguageInfo {
   code: string;
   name: string;

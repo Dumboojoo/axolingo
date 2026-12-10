@@ -31,6 +31,7 @@
   --color-danger: #d93a2b;
   --color-danger-edge: #a82a1e;
   --color-danger-soft: #fde5e2;
+  --color-danger-text: #b92e20; /* red text on light surfaces */
   --color-warning: #f08c1a;
 
   /* Surfaces and text */
@@ -87,6 +88,7 @@
   --color-danger: #d93a2b;
   --color-danger-edge: #9a2418;
   --color-danger-soft: #4a1b17;
+  --color-danger-text: #ff8f80;
   --color-warning: #f5a23d;
 
   --color-bg: #0e1a2f;

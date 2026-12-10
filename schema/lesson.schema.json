@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$",
+      "description": "Lower-case letters, digits, \"-\" and \"_\", e.g. \"buenos-dias\"."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "exercises": {
+      "minItems": 1,
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "choice"
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "options": {
+                "minItems": 2,
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "answer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "teaches": {
+                "description": "IDs from vocabulary.json or grammar.json that this exercise practises.",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$",
+                  "description": "Lower-case letters, digits, \"-\" and \"_\", e.g. \"buenos-dias\"."
+                }
+              }
+            },
+            "required": [
+              "type",
+              "prompt",
+              "options",
+              "answer"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "translate"
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "answers": {
+                "minItems": 1,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "teaches": {
+                "description": "IDs from vocabulary.json or grammar.json that this exercise practises.",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$",
+                  "description": "Lower-case letters, digits, \"-\" and \"_\", e.g. \"buenos-dias\"."
+                }
+              }
+            },
+            "required": [
+              "type",
+              "prompt",
+              "answers"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "word_bank"
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "tiles": {
+                "minItems": 2,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                }
+              },
+              "answer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "The tiles of the answer, separated by spaces."
+              },
+              "teaches": {
+                "description": "IDs from vocabulary.json or grammar.json that this exercise practises.",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$",
+                  "description": "Lower-case letters, digits, \"-\" and \"_\", e.g. \"buenos-dias\"."
+                }
+              }
+            },
+            "required": [
+              "type",
+              "prompt",
+              "tiles",
+              "answer"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "match_pairs"
+              },
+              "pairs": {
+                "minItems": 2,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "description": "Pairs of [word in the language being learned, translation]."
+              },
+              "teaches": {
+                "description": "IDs from vocabulary.json or grammar.json that this exercise practises.",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$",
+                  "description": "Lower-case letters, digits, \"-\" and \"_\", e.g. \"buenos-dias\"."
+                }
+              }
+            },
+            "required": [
+              "type",
+              "pairs"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "fill_blank"
+              },
+              "sentence": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "description": "A sentence with exactly one blank: ___"
+              },
+              "answers": {
+                "minItems": 1,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "hint": {
+                "description": "Optional translation or hint.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "teaches": {
+                "description": "IDs from vocabulary.json or grammar.json that this exercise practises.",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$",
+                  "description": "Lower-case letters, digits, \"-\" and \"_\", e.g. \"buenos-dias\"."
+                }
+              }
+            },
+            "required": [
+              "type",
+              "sentence",
+              "answers"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "listen"
+              },
+              "audio": {
+                "description": "Recording to play. If omitted, the app reads the first answer aloud with the device's speech synthesis.",
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^audio(\\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*\\/[A-Za-z0-9_-][A-Za-z0-9._-]*\\.(mp3|ogg)$"
+              },
+              "answers": {
+                "minItems": 1,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "teaches": {
+                "description": "IDs from vocabulary.json or grammar.json that this exercise practises.",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$",
+                  "description": "Lower-case letters, digits, \"-\" and \"_\", e.g. \"buenos-dias\"."
+                }
+              }
+            },
+            "required": [
+              "type",
+              "answers"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "exercises"
+  ],
+  "title": "Axolingo lesson (units/<unit>/lessons/<lesson>.json)"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "at-the-restaurant",
+  "title": "Im Restaurant",
+  "exercises": [
+    { "type": "choice", "prompt": "Was heißt „ich möchte“?", "options": ["quiero", "bebo", "como"], "answer": "quiero", "teaches": ["quiero", "first-person"] },
+    { "type": "translate", "prompt": "Ich möchte einen Kaffee, bitte.", "answers": ["Quiero un café, por favor."], "teaches": ["quiero", "un-una", "el-cafe", "por-favor"] },
+    { "type": "word_bank", "prompt": "Die Rechnung, bitte.", "tiles": ["La", "cuenta,", "por", "favor.", "el", "gracias"], "answer": "La cuenta, por favor.", "teaches": ["la-cuenta", "por-favor"] },
+    { "type": "fill_blank", "sentence": "Quiero ___ zumo de naranja.", "answers": ["un"], "hint": "Ich möchte einen Orangensaft.", "teaches": ["un-una", "indefinite-articles", "el-zumo"] },
+    { "type": "match_pairs", "pairs": [["quiero", "ich möchte"], ["la cuenta", "die Rechnung"], ["bebo", "ich trinke"], ["como", "ich esse"]], "teaches": ["quiero", "la-cuenta", "bebo", "como"] },
+    { "type": "translate", "prompt": "Ich möchte Wasser, bitte.", "answers": ["Quiero agua, por favor."], "teaches": ["quiero", "el-agua", "por-favor"] },
+    { "type": "listen", "answers": ["La cuenta, por favor."], "teaches": ["la-cuenta"] },
+    { "type": "choice", "prompt": "Du möchtest bezahlen. Was sagst du?", "options": ["La cuenta, por favor.", "Quiero un café.", "¡Hola!"], "answer": "La cuenta, por favor.", "teaches": ["la-cuenta"] }
+  ]
+}

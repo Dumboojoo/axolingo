@@ -1,0 +1,7 @@
+{
+  "id": "greetings",
+  "title": "Begrüßung",
+  "description": "Hallo sagen, nach dem Befinden fragen und sich verabschieden",
+  "level": "A1",
+  "lessons": ["01-saying-hello", "02-how-are-you", "03-goodbye"]
+}

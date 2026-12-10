@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format_version": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})$"
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "source_language": {
+      "type": "string",
+      "maxLength": 16,
+      "pattern": "^[a-z]{2,3}(-[a-z0-9]{2,8})*$"
+    },
+    "target_language": {
+      "type": "string",
+      "maxLength": 16,
+      "pattern": "^[a-z]{2,3}(-[a-z0-9]{2,8})*$"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "A1",
+        "A2",
+        "B1",
+        "B2",
+        "C1",
+        "C2"
+      ]
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(images(\\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*\\/)?[A-Za-z0-9_-][A-Za-z0-9._-]*\\.(png|jpe?g|webp)$",
+      "description": "Path of a .png, .jpg or .webp file inside the course."
+    },
+    "units": {
+      "description": "Order of the unit folders. If omitted, folders are sorted by name.",
+      "minItems": 1,
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+      }
+    }
+  },
+  "required": [
+    "format_version",
+    "id",
+    "name",
+    "version",
+    "author",
+    "source_language",
+    "target_language"
+  ],
+  "title": "Axolingo course manifest (manifest.json)"
+}

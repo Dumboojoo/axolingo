@@ -1,0 +1,7 @@
+{
+  "id": "numbers",
+  "title": "Zahlen",
+  "description": "Von null bis zehn zählen und nach der Menge fragen",
+  "level": "A1",
+  "lessons": ["01-one-to-five", "02-six-to-ten", "03-how-many"]
+}
